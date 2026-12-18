@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>胚胎氧化应激实验室｜王世鄂研究主线科普</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">胚</div>
+      <div>
+        <h1>胚胎氧化应激实验室</h1>
+        <p>王世鄂研究主线科普 · 小鼠植入前胚胎模型</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="scope-badge">小鼠实验模型 · 非人体剂量</span>
+      <button class="ghost-btn" id="btnGuide">怎么看</button>
+      <button class="ghost-btn" id="btnEvidenceJump">研究依据</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro-band">
+      <div>
+        <p class="eyebrow">方案二 · 环境暴露 × 细胞自我保护</p>
+        <h2>环境暴露如何让早期胚胎停下？细胞又如何把它救回来？</h2>
+      </div>
+      <p class="intro-copy">拖动暴露强度、切换保护开关，观察小鼠胚胎从受精卵到囊胚的发育，以及 ACSL4、脂质过氧化和 HSPA1B 泛素降解通路的变化。</p>
+    </section>
+
+    <section class="lab-grid" aria-label="胚胎氧化应激互动实验台">
+      <aside class="panel control-panel">
+        <div class="panel-heading">
+          <span class="step-no">01</span>
+          <div><h3>设置实验条件</h3><p>所有强度都是动画情景参数，不是人体剂量</p></div>
+        </div>
+
+        <div class="control-block">
+          <label class="control-title">暴露类型</label>
+          <div class="segmented" id="exposureType" role="group" aria-label="选择暴露类型">
+            <button data-exposure="none">无暴露</button>
+            <button data-exposure="mehp" class="active">MEHP</button>
+            <button data-exposure="h2o2">H₂O₂</button>
+          </div>
+          <p class="control-hint" id="exposureHint"></p>
+        </div>
+
+        <div class="control-block">
+          <label class="control-title" for="intensity">实验暴露强度 <b id="intensityVal">70</b></label>
+          <input id="intensity" type="range" min="0" max="100" step="1" value="70" />
+          <div class="range-labels"><span>0 无暴露</span><span>仅模拟实验情景</span><span>100 强</span></div>
+        </div>
+
+        <div class="control-block">
+          <label class="control-title">保护 / 修复开关</label>
+          <button class="protect-toggle" data-protect="hspa1b">
+            <span class="toggle-dot"></span>
+            <span><strong>HSPA1B 开启</strong><small>K48 泛素化降解 ACSL4</small></span>
+          </button>
+          <button class="protect-toggle" data-protect="prdx2">
+            <span class="toggle-dot"></span>
+            <span><strong>PRDX2 抗氧化</strong><small>降低过氧化物与氧化损伤</small></span>
+          </button>
+          <button class="protect-toggle" data-protect="icariin">
+            <span class="toggle-dot"></span>
+            <span><strong>淫羊藿苷保护</strong><small>H₂O₂ 氧化损伤实验线索</small></span>
+          </button>
+          <p class="control-hint" id="protectHint">开关代表研究中的保护机制线索，不是人体治疗方案。</p>
+        </div>
+
+        <button class="secondary-btn wide" id="btnReset">重置实验</button>
+      </aside>
+
+      <section class="stage-panel" aria-label="三维胚胎发育舞台">
+        <div class="stage-head">
+          <div>
+            <p class="stage-day" id="dayBadge">Day 1</p>
+            <h2 id="stageTitle">受精卵</h2>
+            <p id="stageSub">单细胞阶段，透明带完整</p>
+          </div>
+          <div class="outcome-badge" id="outcomeBadge">自然发育中</div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="labCanvas" aria-label="三维小鼠植入前胚胎发育动画"></canvas>
+          <div class="canvas-tag tag-particles" id="tagParticles">暴露粒子</div>
+          <div class="canvas-tag tag-ros" id="tagRos">氧化损伤</div>
+          <div class="canvas-tag tag-proteasome" id="tagProteasome">蛋白酶体</div>
+          <div class="canvas-tag tag-shield" id="tagShield">抗氧化保护</div>
+          <div class="stage-note" id="stageNote"></div>
+        </div>
+
+        <div class="timeline-bar">
+          <button class="play-btn" id="btnPlay">暂停发育</button>
+          <input id="daySlider" type="range" min="1" max="5" step="0.01" value="1" aria-label="胚胎发育天数" />
+          <div class="day-jumps" id="dayJumps">
+            <button data-day="1">Day 1</button>
+            <button data-day="2">Day 2</button>
+            <button data-day="3">Day 3</button>
+            <button data-day="4">Day 4</button>
+            <button data-day="5">Day 5</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel readout-panel">
+        <div class="panel-heading">
+          <span class="step-no">02</span>
+          <div><h3>观察实验读出</h3><p>先看结论，再看机制链</p></div>
+        </div>
+
+        <div class="outcome-card" id="outcomeCard">
+          <span class="outcome-kicker" id="outcomeKicker">当前情景</span>
+          <h3 id="outcomeTitle">—</h3>
+          <p id="outcomeText">—</p>
+        </div>
+
+        <div class="meter-list">
+          <div class="meter-row" data-meter="acsl4">
+            <div class="meter-label"><span>ACSL4 积累</span><b id="acsl4Label">—</b></div>
+            <div class="meter-track"><i id="acsl4Bar"></i></div>
+          </div>
+          <div class="meter-row" data-meter="ros">
+            <div class="meter-label"><span>氧化应激</span><b id="rosLabel">—</b></div>
+            <div class="meter-track"><i id="rosBar"></i></div>
+          </div>
+          <div class="meter-row" data-meter="lipid">
+            <div class="meter-label"><span>脂质过氧化</span><b id="lipidLabel">—</b></div>
+            <div class="meter-track"><i id="lipidBar"></i></div>
+          </div>
+          <div class="meter-row" data-meter="blast">
+            <div class="meter-label"><span>囊胚形成潜力</span><b id="blastLabel">—</b></div>
+            <div class="meter-track"><i id="blastBar"></i></div>
+          </div>
+        </div>
+
+        <div class="pathway-box">
+          <h3>机制链</h3>
+          <div class="pathway" id="pathway">
+            <div class="pathway-node" data-node="exposure"><b>暴露</b><span>MEHP / H₂O₂</span></div>
+            <i>→</i>
+            <div class="pathway-node" data-node="acsl4"><b>ACSL4</b><span>脂质代谢酶</span></div>
+            <i>→</i>
+            <div class="pathway-node" data-node="lipid"><b>脂质过氧化</b><span>氧化损伤升高</span></div>
+            <i>→</i>
+            <div class="pathway-node" data-node="arrest"><b>发育阻滞</b><span>桑椹胚→囊胚</span></div>
+          </div>
+          <div class="rescue-pathway">
+            <div class="rescue-line" data-rescue="hspa1b"><b>HSPA1B</b> → K48 泛素化 → 蛋白酶体降解 ACSL4</div>
+            <div class="rescue-line" data-rescue="antioxidant"><b>PRDX2 / 淫羊藿苷</b> → 降低氧化应激和脂质过氧化</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="evidence-section" id="evidenceSection">
+      <div class="section-head">
+        <div><p class="eyebrow">研究依据</p><h2>每个互动结论都回到论文</h2></div>
+        <p>以下为公开论文中的小鼠实验结果，不等同于人类临床结论。</p>
+      </div>
+      <div class="evidence-grid" id="evidenceGrid"></div>
+    </section>
+
+    <section class="boundary-band">
+      <div>
+        <h2>这个实验不能说明什么</h2>
+        <p>本页是科研/教学互动示意，不是人体剂量建议、个体生育力预测或治疗方案。MEHP 是高通量/动物实验中的暴露物；HSPA1B、PRDX2、淫羊藿苷是研究中的机制线索，不能据此自行用药或判断个人风险。</p>
+      </div>
+      <div class="boundary-tags">
+        <span>小鼠植入前胚胎</span><span>实验浓度 ≠ 人体剂量</span><span>机制线索 ≠ 临床治疗</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>胚胎氧化应激实验室 · 王世鄂研究主线科普原型 · 数据和结论以论文原文为准</p>
+  </footer>
+
+  <div class="modal hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel">
+      <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+      <h2 id="guideTitle">怎么看这个实验室</h2>
+      <div class="guide-grid">
+        <section>
+          <h3>先选暴露，再调强度</h3>
+          <p><strong>MEHP</strong> 对应 2026 年小鼠胚胎研究；<strong>H₂O₂</strong> 对应 2017 年氧化损伤研究。强度只用于演示实验情景，不是人体剂量。</p>
+        </section>
+        <section>
+          <h3>看胚胎有没有跨过 Day 4</h3>
+          <p>桑椹胚到囊胚的转换是关键节点。没有保护时，高暴露可能停在 Day 4；开启 HSPA1B 后，ACSL4 被降解，胚胎继续到 Day 5。</p>
+        </section>
+        <section class="guide-highlight">
+          <h3>保护开关代表什么</h3>
+          <p><strong>HSPA1B</strong>：泛素化降解 ACSL4。 <strong>PRDX2 / 淫羊藿苷</strong>：降低氧化损伤的研究线索。它们是机制开关，不是治疗处方。</p>
+        </section>
+        <section>
+          <h3>为什么有两个暴露物</h3>
+          <p>MEHP 是胚胎实验中的直接暴露物；DEHP 的 Leydig 细胞研究和本页胚胎实验不是同一个实验。本页不把 DEHP 直接等同于胚胎毒性结论。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="lab.js?v=1.0.0"></script>
+</body>
+</html>
