@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>胚胎发育 3D 证据探索器</title>
+  <link rel="stylesheet" href="styles.css?v=0.11.7" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><i data-lucide="baby"></i></div>
+      <div>
+        <h1>胚胎发育 3D 证据探索器</h1>
+        <p>14 种孕期药物 · 400 条研究记录 · 3D 发育 · 模拟给药 · 按后果找药 · 药物画像</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="主视图">
+      <button class="tab-btn active" data-tab="embryo"><i data-lucide="scan-face"></i><span>3D 胚胎</span></button>
+      <button class="tab-btn" data-tab="reverse"><i data-lucide="undo-2"></i><span>按后果找药</span></button>
+      <button class="tab-btn" data-tab="ml"><i data-lucide="layout-grid"></i><span>药物画像</span></button>
+      <button class="tab-btn" data-tab="library"><i data-lucide="database"></i><span>研究库</span></button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <section id="view-embryo" class="view">
+      <div class="explorer-grid">
+        <aside class="drug-sidebar" aria-label="药物选择">
+          <div class="side-head">
+            <h2>选择暴露药物</h2>
+            <button class="mini-btn" data-action="clear-drug" title="只观察胚胎发育"><i data-lucide="eye"></i>仅看发育</button>
+          </div>
+          <div id="drugList" class="drug-list"></div>
+        </aside>
+
+        <section class="stage-column">
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="embryoCanvas" aria-label="3D 胚胎发育动画"></canvas>
+            <div id="stageExposureVignette" class="stage-exposure-vignette" aria-hidden="true"></div>
+            <div id="stageExposureBadge" class="stage-exposure-badge" aria-live="polite"></div>
+            <div class="stage-top-left">
+              <div class="week-big" id="weekBig">5.6<span>周</span></div>
+              <div class="stage-phase" id="stagePhase">器官发生早期</div>
+              <div class="stage-carnegie" id="stageCarnegie">Carnegie 第 16–17 期</div>
+            </div>
+            <div class="stage-top-right">
+              <button class="icon-btn wide" id="btnXray" title="切换外观 / 透视解剖（查看原始器官原基）" aria-label="切换外观或透视解剖"><i data-lucide="layers"></i><span>透视</span></button>
+              <button class="icon-btn" id="btnRotate" data-action="toggle-rotate" title="自动旋转/暂停"><i data-lucide="rotate-3d"></i></button>
+              <button class="icon-btn" id="btnReset" data-action="reset-camera" title="重置视角"><i data-lucide="focus"></i></button>
+            </div>
+            <div id="stageLoading" class="stage-loading hidden" role="status"><i data-lucide="loader-circle"></i><span id="stageLoadingText">加载 3D 模型…</span></div>
+            <div id="organCallouts" class="organ-callouts" aria-hidden="true"></div>
+            <div class="timeline-panel">
+              <div class="timeline-head">
+                <div class="play-controls">
+                  <button class="play-btn" id="btnPlay" data-action="toggle-play" aria-label="暂停发育动画"><i data-lucide="pause"></i></button>
+                  <div class="speed-group" role="group" aria-label="播放速度">
+                    <button class="speed-btn" data-speed="0.5">0.5×</button>
+                    <button class="speed-btn active" data-speed="1">1×</button>
+                    <button class="speed-btn" data-speed="2">2×</button>
+                  </div>
+                  <button class="admin-demo-btn" id="btnAdminister" data-action="administer-animation" title="跳到给药开始孕周并播放一次给药演示"><i data-lucide="pill"></i><span>演示给药</span></button>
+                  <button class="guide-btn" id="btnGuide" data-action="open-guide" title="看懂符号、时间轴和给药窗口"><i data-lucide="circle-help"></i><span>怎么看</span></button>
+                </div>
+                <div class="legend-inline" aria-label="图例">
+                  <span><i class="sym inc">▲</i>风险升高</span>
+                  <span><i class="sym dec">▼</i>风险降低</span>
+                  <span><i class="sym null">＝</i>没有明显关联</span>
+                  <span><i class="sym mix">⚠</i>结果不一致</span>
+                  <span><i class="sym none">？</i>证据不足</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <input id="weekSlider" type="range" min="0" max="40" step="0.1" value="5.6" aria-label="孕周时间轴" />
+              </div>
+              <div class="stage-dose-row">
+                <div class="stage-dose-meta">
+                  <span class="stage-dose-title">给药窗口</span>
+                  <strong id="stageDoseLabel">孕 5.5–5.9 周</strong>
+                  <div class="stage-dose-periods" role="group" aria-label="快速移动给药窗口">
+                    <button class="dose-period-btn" data-dose-period="4">早孕</button>
+                    <button class="dose-period-btn" data-dose-period="16">中孕</button>
+                    <button class="dose-period-btn" data-dose-period="28">晚孕</button>
+                  </div>
+                </div>
+                <div class="stage-dose-rail" id="stageDoseRail" title="点击轨道移动给药窗，拖动两端手柄调整开始与结束孕周" aria-label="给药窗口时间轨">
+                  <div class="timeline-band" id="timelineBand"></div>
+                  <button type="button" class="dose-handle start" id="doseHandleStart" aria-label="调整给药开始孕周"></button>
+                  <button type="button" class="dose-handle end" id="doseHandleEnd" aria-label="调整给药结束孕周"></button>
+                </div>
+              </div>
+              <div class="timeline-marks" aria-hidden="true">
+                <span>0 受精</span><span>3 神经管</span><span>5 器官</span><span>8 胚胎期结束</span><span>12 胎儿早期</span><span>20 中孕</span><span>28 晚孕</span><span>40 足月</span>
+              </div>
+              <div class="jump-row" id="jumpRow">
+                <button class="jump-btn" data-week="1.2">卵裂/囊胚</button>
+                <button class="jump-btn" data-week="4.4">神经管闭合</button>
+                <button class="jump-btn" data-week="6.2">器官发生</button>
+                <button class="jump-btn" data-week="8.2">胚胎期结束</button>
+                <button class="jump-btn" data-week="12">胎儿早期</button>
+                <button class="jump-btn" data-week="20">胎儿中期</button>
+                <button class="jump-btn" data-week="38">胎儿晚期</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage-event" id="stageEvent"></div>
+          <div id="stageWholeImpact" class="stage-whole-impact" aria-live="polite"></div>
+          <section class="dosing-panel" id="dosingPanel" aria-label="给药方案互动">
+            <div class="dosing-head">
+              <div>
+                <h3>给药方案互动</h3>
+                <p>选择按药物整理的临床用药方案；切换方案或开始孕周时，动画会跳到对应孕周。文献只支持特定条件时，3D 才触发相应证据信号。</p>
+              </div>
+              <button class="mini-btn" id="btnJumpDoseStart" data-action="jump-dose-start"><i data-lucide="crosshair"></i>跳到开始孕周</button>
+            </div>
+            <div class="dosing-grid">
+              <label class="dose-control regimen-control"><span>临床用药方案</span><select id="regimenSelect" aria-label="选择该药物的临床用药方案"></select></label>
+              <label class="dose-control"><span>开始孕周 <b id="doseStartVal">5.5 周</b></span><input id="doseStart" type="range" min="0" max="40" step="0.5" value="5.5" /></label>
+              <label class="dose-control"><span>持续天数 <b id="doseDaysVal">3 天</b></span><input id="doseDays" type="range" min="1" max="280" step="1" value="3" /></label>
+              <div class="regimen-detail" id="regimenDetail"></div>
+            </div>
+            <div class="intensity-row">
+              <span>动画演示强度</span><div class="intensity-track"><div class="intensity-fill" id="intensityFill"></div></div><strong id="intensityVal">0</strong><span class="intensity-note">只控制动画强弱，不代表剂量或风险</span>
+            </div>
+            <div class="dose-summary" id="doseSummary"></div>
+          </section>
+          <div class="organ-bar">
+            <span class="organ-label">器官定位</span>
+            <div id="organChips" class="organ-chips"></div>
+          </div>
+        </section>
+
+        <aside class="evidence-panel" id="evidencePanel" aria-label="证据面板"></aside>
+      </div>
+    </section>
+
+    <section id="view-ml" class="view hidden"></section>
+    <section id="view-library" class="view hidden"></section>
+    <section id="view-reverse" class="view hidden"></section>
+  </main>
+
+  <footer class="footer">
+    <p id="disclaimer"></p>
+    <p id="footerMeta"></p>
+    <p class="footer-credit">3D 解剖模型改编自 <a href="https://github.com/pratikgx/embryo-explorer" target="_blank" rel="noopener">Embryo Explorer</a>（Pratik Gandhi，MIT License）；药物证据、网络毒理学与可解释证据画像为本项目扩展。</p>
+  </footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel">
+      <button class="modal-close" data-close-modal aria-label="关闭"><i data-lucide="x"></i></button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="vendor/lucide.min.js?v=0.11.7"></script>
+  <script src="regimens.js?v=0.11.7"></script>
+  <script src="data.js?v=0.11.7"></script>
+  <script type="module" src="app.js?v=0.11.7"></script>
+</body>
+</html>
