@@ -116,6 +116,17 @@ button { cursor: pointer; }
 .protect-toggle strong { display: block; font-size: 11.5px; line-height: 1.25; }
 .protect-toggle small { display: block; margin-top: 1px; color: var(--muted); font-size: 9.7px; line-height: 1.3; }
 .protect-toggle[data-protect="hspa1b"]:not(.active) .toggle-dot { background: #d99a55; }
+.genetic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.genetic-grid button {
+  padding: 7px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink);
+  text-align: left; line-height: 1.25;
+}
+.genetic-grid button:hover { border-color: var(--teal); }
+.genetic-grid button.active { border-color: #7bbdaf; background: #eaf7f3; box-shadow: inset 3px 0 0 var(--teal); }
+.genetic-grid button strong { display: block; font-size: 11px; }
+.genetic-grid button small { display: block; margin-top: 2px; color: var(--muted); font-size: 8.8px; }
+.control-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.control-actions .secondary-btn { width: 100%; }
 
 .secondary-btn {
   border: 1px solid var(--line); background: #fff; color: #43524b; border-radius: 6px;
@@ -143,6 +154,13 @@ button { cursor: pointer; }
 }
 .outcome-badge.warn { border-color: rgba(244, 141, 143, 0.5); background: rgba(103, 33, 47, 0.62); color: #ffdce0; }
 .outcome-badge.good { border-color: rgba(81, 195, 170, 0.52); background: rgba(16, 96, 82, 0.62); color: #d8fff4; }
+.morph-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 9px 14px;
+  background: #091f1a; border-top: 1px solid rgba(151, 221, 207, 0.12);
+  border-bottom: 1px solid rgba(151, 221, 207, 0.12);
+}
+.morph-row span { color: #8eb1a8; font-size: 9.5px; white-space: nowrap; }
+.morph-row b { display: block; margin-top: 1px; color: #dffff7; font: 700 12px "Consolas", monospace; }
 
 .canvas-wrap { position: relative; min-height: 470px; flex: 1; overflow: hidden; background: radial-gradient(circle at 50% 45%, #12352e 0%, #081d19 72%); }
 #labCanvas { display: block; width: 100%; height: 100%; min-height: 470px; touch-action: none; }
@@ -188,7 +206,15 @@ button { cursor: pointer; }
 .outcome-card { padding: 11px 12px; border-radius: 8px; background: #f4f2e9; border-left: 3px solid var(--amber); }
 .outcome-card.good { background: #edf8f5; border-left-color: var(--teal); }
 .outcome-card.warn { background: #faebee; border-left-color: var(--rose); }
+.outcome-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 2px; }
 .outcome-kicker { display: block; margin-bottom: 2px; font-size: 9.5px; font-weight: 800; color: var(--teal-strong); letter-spacing: 0.05em; }
+.evidence-pill, .trajectory-badge {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+  background: #dff1eb; color: #16594e; font-size: 9px; font-weight: 750; white-space: nowrap;
+}
+.evidence-pill.clue, .trajectory-badge.clue { background: var(--amber-soft); color: #7d4b0e; }
+.evidence-pill.inference, .trajectory-badge.inference { background: #f7dfe5; color: #852b40; }
+.evidence-pill.control, .trajectory-badge.control { background: #e5eae7; color: #54635c; }
 .outcome-card h3 { margin: 0 0 3px; font-size: 15px; line-height: 1.3; }
 .outcome-card p { margin: 0; color: #4c5b54; font-size: 11.2px; line-height: 1.48; }
 .meter-list { display: grid; gap: 10px; margin: 14px 0; }
@@ -222,6 +248,19 @@ button { cursor: pointer; }
 }
 .rescue-line b { color: var(--teal-strong); }
 .rescue-line.active { opacity: 1; background: #eaf7f3; border-color: #a7d7cc; color: #31554b; }
+
+/* Trajectory */
+.trajectory-section { margin-top: 18px; }
+.trajectory-panel {
+  padding: 12px 14px 9px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--surface); box-shadow: 0 5px 16px rgba(23,40,31,0.04);
+}
+#trajectoryCanvas { display: block; width: 100%; height: 240px; }
+.trajectory-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 5px 6px 1px; color: #596760; font-size: 10.2px; }
+.trajectory-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.trajectory-legend i { width: 16px; height: 3px; border-radius: 999px; display: inline-block; }
+.trajectory-legend i.dash { height: 0; border-top: 2px dashed #9db4ad; background: transparent !important; }
+.trajectory-note { margin: 7px 3px 0; color: var(--muted); font-size: 10.3px; }
 
 /* Evidence and boundaries */
 .evidence-section { margin-top: 22px; }
@@ -290,6 +329,7 @@ button { cursor: pointer; }
   .readout-panel { order: 3; display: flex; }
   .canvas-wrap, #labCanvas { min-height: 430px; }
   .stage-head h2 { font-size: 21px; }
+  #trajectoryCanvas { height: 220px; }
   .evidence-grid { grid-template-columns: 1fr 1fr; }
   .boundary-band { align-items: flex-start; flex-direction: column; }
   .boundary-tags { justify-content: flex-start; max-width: none; }
@@ -303,11 +343,13 @@ button { cursor: pointer; }
   .stage-head { padding: 12px 13px 9px; }
   .outcome-badge { font-size: 9.5px; padding: 4px 7px; }
   .canvas-wrap, #labCanvas { min-height: 390px; }
+  .morph-row { grid-template-columns: repeat(2, 1fr); padding: 8px 10px; }
   .stage-note { font-size: 10.5px; }
   .canvas-tag { font-size: 9px; }
   .tag-proteasome, .tag-shield { bottom: 86px; }
   .timeline-bar { padding: 9px 10px 10px; }
   .day-jumps button { font-size: 9.2px; }
+  #trajectoryCanvas { height: 205px; }
   .readout-panel { padding: 12px; }
   .pathway { flex-wrap: wrap; }
   .pathway > i { display: none; }

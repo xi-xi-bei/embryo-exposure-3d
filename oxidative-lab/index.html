@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>胚胎氧化应激实验室｜王世鄂研究主线科普</title>
-  <link rel="stylesheet" href="styles.css?v=1.0.0" />
+  <link rel="stylesheet" href="styles.css?v=1.1.0" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -59,11 +59,18 @@
         </div>
 
         <div class="control-block">
-          <label class="control-title">保护 / 修复开关</label>
-          <button class="protect-toggle" data-protect="hspa1b">
-            <span class="toggle-dot"></span>
-            <span><strong>HSPA1B 开启</strong><small>K48 泛素化降解 ACSL4</small></span>
-          </button>
+          <label class="control-title">HSPA1B / ACSL4 遗传扰动</label>
+          <div class="genetic-grid" id="geneticType" role="group" aria-label="选择遗传扰动">
+            <button data-genetic="normal" class="active"><strong>正常</strong><small>对照</small></button>
+            <button data-genetic="hspa1b_oe"><strong>过表达</strong><small>Hspa1b</small></button>
+            <button data-genetic="hspa1b_kd"><strong>敲低</strong><small>Hspa1b</small></button>
+            <button data-genetic="double_kd"><strong>双敲低</strong><small>Hspa1b + Acsl4</small></button>
+          </div>
+          <p class="control-hint" id="geneticHint">2026 年小鼠胚胎研究直接验证了 Hspa1b 过表达救援，以及 Hspa1b + Acsl4 双敲低恢复发育。</p>
+        </div>
+
+        <div class="control-block">
+          <label class="control-title">抗氧化保护线索</label>
           <button class="protect-toggle" data-protect="prdx2">
             <span class="toggle-dot"></span>
             <span><strong>PRDX2 抗氧化</strong><small>降低过氧化物与氧化损伤</small></span>
@@ -75,7 +82,10 @@
           <p class="control-hint" id="protectHint">开关代表研究中的保护机制线索，不是人体治疗方案。</p>
         </div>
 
-        <button class="secondary-btn wide" id="btnReset">重置实验</button>
+        <div class="control-actions">
+          <button class="secondary-btn" id="btnReset">重置实验</button>
+          <button class="secondary-btn" id="btnExport">导出实验记录</button>
+        </div>
       </aside>
 
       <section class="stage-panel" aria-label="三维胚胎发育舞台">
@@ -86,6 +96,12 @@
             <p id="stageSub">单细胞阶段，透明带完整</p>
           </div>
           <div class="outcome-badge" id="outcomeBadge">自然发育中</div>
+        </div>
+        <div class="morph-row" id="morphRow" aria-label="连续形态指标">
+          <span>细胞数 <b id="mCell">1</b></span>
+          <span>致密化 <b id="mCompaction">0%</b></span>
+          <span>囊胚腔 <b id="mCavity">0%</b></span>
+          <span>透明带 <b id="mZona">100%</b></span>
         </div>
 
         <div class="canvas-wrap" id="canvasWrap">
@@ -117,7 +133,10 @@
         </div>
 
         <div class="outcome-card" id="outcomeCard">
-          <span class="outcome-kicker" id="outcomeKicker">当前情景</span>
+          <div class="outcome-top">
+            <span class="outcome-kicker" id="outcomeKicker">当前情景</span>
+            <span class="evidence-pill" id="evidencePill">直接证据</span>
+          </div>
           <h3 id="outcomeTitle">—</h3>
           <p id="outcomeText">—</p>
         </div>
@@ -160,6 +179,24 @@
       </aside>
     </section>
 
+    <section class="trajectory-section" aria-label="Day 1 到 Day 5 发育轨迹">
+      <div class="section-head">
+        <div><p class="eyebrow">发育轨迹</p><h2>扰动如何改变 Day 1–5 的轨迹</h2></div>
+        <span class="trajectory-badge" id="trajectoryBadge">直接证据</span>
+      </div>
+      <div class="trajectory-panel">
+        <canvas id="trajectoryCanvas" aria-label="ACSL4、氧化应激、脂质过氧化和囊胚形成潜力随天数变化曲线"></canvas>
+        <div class="trajectory-legend">
+          <span><i style="background:#d97706"></i>ACSL4</span>
+          <span><i style="background:#d1526b"></i>氧化应激</span>
+          <span><i style="background:#9a6a2d"></i>脂质过氧化</span>
+          <span><i style="background:#20a18c"></i>囊胚形成潜力</span>
+          <span><i class="dash"></i>无暴露对照 · 囊胚潜力</span>
+        </div>
+      </div>
+      <p class="trajectory-note">实线为当前实验情景，虚线为无暴露对照。曲线用于教学理解研究结论，不是拟合的动力学方程；直接证据与推演范围以右侧标签为准。</p>
+    </section>
+
     <section class="evidence-section" id="evidenceSection">
       <div class="section-head">
         <div><p class="eyebrow">研究依据</p><h2>每个互动结论都回到论文</h2></div>
@@ -198,8 +235,8 @@
           <p>桑椹胚到囊胚的转换是关键节点。没有保护时，高暴露可能停在 Day 4；开启 HSPA1B 后，ACSL4 被降解，胚胎继续到 Day 5。</p>
         </section>
         <section class="guide-highlight">
-          <h3>保护开关代表什么</h3>
-          <p><strong>HSPA1B</strong>：泛素化降解 ACSL4。 <strong>PRDX2 / 淫羊藿苷</strong>：降低氧化损伤的研究线索。它们是机制开关，不是治疗处方。</p>
+          <h3>扰动开关代表什么</h3>
+          <p><strong>Hspa1b 过表达</strong>：泛素化降解 ACSL4。 <strong>Hspa1b 敲低</strong>：损伤囊胚形成；<strong>同时敲低 Acsl4</strong>：可恢复发育。它们是实验扰动，不是治疗处方。</p>
         </section>
         <section>
           <h3>为什么有两个暴露物</h3>
@@ -209,6 +246,6 @@
     </div>
   </div>
 
-  <script type="module" src="lab.js?v=1.0.0"></script>
+  <script type="module" src="lab.js?v=1.1.0"></script>
 </body>
 </html>

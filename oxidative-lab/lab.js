@@ -31,7 +31,7 @@ const EVIDENCE = [
   {
     tag: '直接胚胎实验',
     title: 'MEHP 暴露与 HSPA1B–ACSL4–脂质过氧化轴',
-    text: '小鼠植入前胚中，MEHP 使 ACSL4 积累、脂质过氧化升高，导致桑椹胚→囊胚转换受阻；过表达 Hspa1b 可通过 K48 泛素化促进 ACSL4 降解，减轻损伤并恢复囊胚形成。',
+    text: '小鼠植入前胚中，MEHP 使 ACSL4 积累、脂质过氧化升高，导致桑椹胚→囊胚转换受阻；过表达 Hspa1b 可通过 K48 泛素化促进 ACSL4 降解并恢复囊胚形成；同时敲低 Hspa1b 与 Acsl4 也可恢复 Hspa1b 敲低造成的发育缺陷和脂质稳态。',
     meta: 'Journal of Reproduction and Development · 2026',
     doi: '10.1262/jrd.2026-120',
   },
@@ -63,33 +63,48 @@ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const state = {
   exposure: ['none', 'mehp', 'h2o2'].includes(params.get('exposure')) ? params.get('exposure') : 'mehp',
   intensity: clamp(Number(params.get('intensity') ?? 70), 0, 100),
-  protect: { hspa1b: false, prdx2: false, icariin: false },
+  genetic: ['normal', 'hspa1b_oe', 'hspa1b_kd', 'double_kd'].includes(params.get('genetic')) ? params.get('genetic') : 'normal',
+  protect: { prdx2: false, icariin: false },
   day: clamp(Number(params.get('day') ?? 1), 1, 5),
   playing: params.get('autoplay') !== '0' && !reducedMotion,
   metrics: null,
   stageIndex: 1,
+  evidence: null,
 };
 
 function metricsFor() {
   const I = state.intensity / 100;
   const p = state.protect;
   const exp = state.exposure;
+  const g = state.genetic;
   let acsl4 = 0, knownAcsl4 = true, ros = 0, lipid = 0, blast = 100;
   let directRescue = false, clueOnly = false;
+  const aoRos = p.prdx2 ? 0.58 : 1;
+  const aoLipid = p.prdx2 ? 0.84 : 1;
+  const icRos = p.icariin ? 0.84 : 1;
+  const icLipid = p.icariin ? 0.92 : 1;
 
   if (exp === 'none' || I <= 0.001) {
-    blast = 100;
+    if (g === 'hspa1b_kd') {
+      acsl4 = 78; ros = 36; lipid = 56; blast = 45;
+    } else if (g === 'double_kd') {
+      acsl4 = 16; ros = 16; lipid = 14; blast = 86;
+    } else {
+      acsl4 = g === 'hspa1b_oe' ? 8 : 5;
+      ros = 5; lipid = 4; blast = 100;
+    }
   } else if (exp === 'mehp') {
-    const aoRos = p.prdx2 ? 0.58 : 1;
-    const aoLipid = p.prdx2 ? 0.84 : 1;
-    const icRos = p.icariin ? 0.84 : 1;
-    const icLipid = p.icariin ? 0.92 : 1;
-    if (p.hspa1b) {
-      acsl4 = 8 + 18 * (1 - I);
+    if (g === 'hspa1b_oe' || g === 'double_kd') {
+      acsl4 = g === 'double_kd' ? 8 + 8 * (1 - I) : 8 + 18 * (1 - I);
       ros = 52 * I * aoRos * icRos;
-      lipid = clamp((0.30 * acsl4 + 0.18 * ros) * aoLipid * icLipid, 0, 100);
+      lipid = clamp((0.28 * acsl4 + 0.19 * ros) * aoLipid * icLipid, 0, 100);
       blast = clamp(98 - lipid * 0.22, 85, 98);
       directRescue = true;
+    } else if (g === 'hspa1b_kd') {
+      acsl4 = 100 * I;
+      ros = 68 * I * aoRos * icRos;
+      lipid = clamp((0.70 * acsl4 + 0.30 * ros) * aoLipid * icLipid, 0, 100);
+      blast = clamp(88 - 92 * I + (p.prdx2 ? 4 : 0) + (p.icariin ? 4 : 0), 6, 100);
     } else {
       acsl4 = 100 * I;
       ros = 58 * I * aoRos * icRos;
@@ -113,6 +128,7 @@ function metricsFor() {
     maxReach: arrested ? 4 : 5,
     directRescue, clueOnly,
     antioxidantActive: p.prdx2 || p.icariin,
+    geneticActive: g !== 'normal',
     load: exp === 'none' ? 0 : I * 100,
   };
 }
@@ -128,58 +144,173 @@ function stageForDay(day) {
 function exposureOutcome() {
   const m = state.metrics;
   const p = state.protect;
+  const g = state.genetic;
   if (state.exposure === 'none' || state.intensity === 0) {
+    if (g === 'hspa1b_kd') {
+      return {
+        tone: 'warn', title: 'Hspa1b 敲低损伤囊胚形成',
+        text: '2026 年研究显示，敲低 Hspa1b 会损害小鼠囊胚形成，并造成 ACSL4 积累和脂质过氧化升高。',
+      };
+    }
+    if (g === 'double_kd') {
+      return {
+        tone: 'good', title: '同时敲低 Acsl4 可恢复发育',
+        text: '2026 年研究显示，同时敲低 Hspa1b 和 Acsl4 可恢复胚胎发育缺陷并改善脂质稳态。',
+      };
+    }
     return {
-      kicker: '当前情景', tone: 'good', title: '自然发育到囊胚',
+      tone: 'good', title: '自然发育到囊胚',
       text: '不加环境暴露时，小鼠胚胎沿 Day 1 到 Day 5 时间线继续发育。',
     };
   }
   if (state.exposure === 'mehp') {
-    if (p.hspa1b) {
+    if (g === 'hspa1b_oe') {
       return {
-        kicker: '直接救援证据', tone: 'good', title: 'HSPA1B 帮助降解 ACSL4，囊胚形成恢复',
-        text: 'HSPA1B 通过 K48 泛素化把 ACSL4 送入蛋白酶体，脂质过氧化下降，胚胎跨过桑椹胚→囊胚关卡。',
+        tone: 'good', title: 'Hspa1b 过表达缓解 MEHP 胚胎毒性',
+        text: '2026 年小鼠胚胎研究显示，Hspa1b 过表达可减轻 MEHP 诱导的 ACSL4 积累和脂质过氧化，帮助胚胎形成囊胚。',
+      };
+    }
+    if (g === 'double_kd') {
+      return {
+        tone: m.arrested ? 'warn' : 'good', title: 'Hspa1b + Acsl4 双敲低恢复发育（组合推演）',
+        text: '研究直接显示同时敲低 Acsl4 可恢复 Hspa1b 敲低导致的发育缺陷；把双敲低与 MEHP 叠加属于机制推演。',
+      };
+    }
+    if (g === 'hspa1b_kd') {
+      return {
+        tone: 'warn', title: 'Hspa1b 敲低加重发育缺陷（组合推演）',
+        text: 'Hspa1b 敲低本身会损伤囊胚形成；与 MEHP 的组合是依据同一通路做的推演，不是论文中完整测试的组合。',
       };
     }
     if (m.arrested) {
       if (m.clueOnly) {
         return {
-          kicker: '研究线索', tone: 'warn', title: '发育仍受阻；抗氧化保护只是线索',
+          tone: 'warn', title: '发育仍受阻；抗氧化保护只是线索',
           text: 'PRDX2 / 淫羊藿苷降低部分氧化指标，但 2026 年 MEHP 胚胎研究未直接证明它们能逆转该阻滞。',
         };
       }
       return {
-        kicker: '当前情景', tone: 'warn', title: '桑椹胚→囊胚转换受阻',
+        tone: 'warn', title: '桑椹胚→囊胚转换受阻',
         text: 'MEHP 使 ACSL4 积累、脂质过氧化升高，胚胎停在 Day 4 附近，无法形成囊胚。',
       };
     }
     return {
-      kicker: '当前情景', tone: 'good', title: '较低暴露下仍可形成囊胚',
+      tone: 'good', title: '较低暴露下仍可形成囊胚',
       text: '在较低实验情景强度下，胚胎继续发育；研究中的高暴露更接近发育阻滞表型。',
     };
   }
   if (p.icariin && !m.arrested) {
     return {
-      kicker: '直接保护证据', tone: 'good', title: '淫羊藿苷减轻 H₂O₂ 氧化损伤',
+      tone: 'good', title: '淫羊藿苷减轻 H₂O₂ 氧化损伤',
       text: '2017 年小鼠胚胎研究中，淫羊藿苷减轻 H₂O₂ 诱导的氧化损伤，帮助胚胎继续发育。',
     };
   }
   if (p.prdx2 && !m.arrested) {
     return {
-      kicker: '机制线索', tone: 'good', title: '抗氧化防御增强，发育改善',
+      tone: 'good', title: '抗氧化防御增强，发育改善',
       text: 'PRDX2 研究提示早期生殖组织具备过氧化物清除机制；本页把这一机制用作抗氧化情景演示。',
+    };
+  }
+  if (g !== 'normal') {
+    return {
+      tone: m.arrested ? 'warn' : 'good', title: 'H₂O₂ + 遗传扰动属于模型推演',
+      text: '2017 年 H₂O₂ 研究没有直接测试该遗传扰动；当前结果只作为机制推演。',
     };
   }
   if (m.arrested) {
     return {
-      kicker: '当前情景', tone: 'warn', title: '氧化损伤抑制胚胎发育',
+      tone: 'warn', title: '氧化损伤抑制胚胎发育',
       text: '高 H₂O₂ 使氧化应激和脂质过氧化升高，胚胎停在桑椹胚附近。',
     };
   }
   return {
-    kicker: '当前情景', tone: 'good', title: '较低氧化刺激下继续发育',
+    tone: 'good', title: '较低氧化刺激下继续发育',
     text: '当前实验情景强度较低，胚胎仍可向囊胚发育。',
   };
+}
+
+function evidenceForScenario() {
+  const exp = state.exposure;
+  const g = state.genetic;
+  const p = state.protect;
+  if (exp === 'none' || state.intensity === 0) {
+    if (g === 'hspa1b_kd' || g === 'double_kd') return { label: '直接实验证据', tone: 'direct', note: '2026 年研究直接验证 Hspa1b 敲低损伤囊胚形成、双敲低恢复发育。' };
+    if (g === 'hspa1b_oe') return { label: '机制线索', tone: 'clue', note: 'Hspa1b 过表达在 MEHP 暴露中有直接救援证据；无暴露对照下为机制展示。' };
+    return { label: '正常对照', tone: 'control', note: '不加入暴露或遗传扰动。' };
+  }
+  if (exp === 'mehp') {
+    if (g === 'hspa1b_oe' && !p.prdx2 && !p.icariin) return { label: '直接实验证据', tone: 'direct', note: 'Hspa1b 过表达缓解 MEHP 毒性为论文直接结果。' };
+    if (g !== 'normal') return { label: '组合推演', tone: 'inference', note: '遗传扰动本身有直接证据，但与其他处理的组合超出论文原始实验。' };
+    if (p.prdx2 || p.icariin) return { label: '研究线索', tone: 'clue', note: 'PRDX2 / 淫羊藿苷在 MEHP 胚胎阻滞中的直接救援尚未验证。' };
+    return { label: '直接实验证据', tone: 'direct', note: 'MEHP 诱导 ACSL4 积累、脂质过氧化和囊胚前阻滞为论文直接结果。' };
+  }
+  if (exp === 'h2o2') {
+    if (g !== 'normal') return { label: '模型推演', tone: 'inference', note: '2017 年 H₂O₂ 研究未直接测试该遗传扰动。' };
+    if (p.icariin && !p.prdx2) return { label: '直接实验证据', tone: 'direct', note: '淫羊藿苷减轻 H₂O₂ 诱导的胚胎氧化损伤为论文直接结果。' };
+    if (p.prdx2) return { label: '机制线索', tone: 'clue', note: 'PRDX2 为抗氧化防御线索，并非该 H₂O₂ 救援实验的直接处理。' };
+    return { label: '直接实验证据', tone: 'direct', note: 'H₂O₂ 诱导小鼠胚胎氧化损伤为论文实验模型。' };
+  }
+  return { label: '当前情景', tone: 'control', note: '' };
+}
+
+function morphAt(day) {
+  const knots = [[1, 1], [2, 2], [3, 6], [4, 24], [5, 46]];
+  let cells = 1;
+  for (let i = 0; i < knots.length - 1; i++) {
+    if (day >= knots[i][0] && day <= knots[i + 1][0]) {
+      const t = (day - knots[i][0]) / (knots[i + 1][0] - knots[i][0]);
+      cells = knots[i][1] + (knots[i + 1][1] - knots[i][1]) * t;
+      break;
+    }
+  }
+  const compaction = clamp(6 + smooth(2.0, 4.0, day) * 82 + smooth(4.1, 5.0, day) * 7, 0, 100);
+  let cavity = clamp(smooth(3.78, 4.94, day) * 100, 0, 100);
+  if (state.metrics?.arrested && day >= 3.95) cavity = Math.min(cavity, 6);
+  const zona = clamp(100 - smooth(3.0, 5.0, day) * 68, 28, 100);
+  return {
+    cells: Math.round(cells),
+    compaction: Math.round(compaction),
+    cavity: Math.round(cavity),
+    zona: Math.round(zona),
+  };
+}
+
+function trajectorySeries() {
+  const target = state.metrics;
+  const rescue = target.directRescue || (state.exposure === 'h2o2' && (state.protect.prdx2 || state.protect.icariin));
+  const current = [];
+  const baseline = [];
+  for (let i = 0; i <= 40; i++) {
+    const day = 1 + i / 10;
+    let ac = 4 + (target.acsl4 - 4) * smooth(1.15, 3.65, day);
+    let ros = 5 + (target.ros - 5) * smooth(1.0, 3.4, day);
+    let lip = 4 + (target.lipid - 4) * smooth(1.35, 3.9, day);
+    let blast;
+    if (target.arrested) {
+      blast = 100 - (100 - target.blast) * smooth(1.4, 4.0, day);
+    } else if (rescue && target.load > 23) {
+      const dip = smooth(1.4, 3.3, day) * (1 - smooth(3.45, 4.85, day));
+      const peakBlastLoss = Math.min(40, 16 + target.load * 0.24);
+      blast = 100 - peakBlastLoss * dip - (100 - target.blast) * 0.25 * smooth(1.5, 4.7, day);
+      if (target.ros > 14) {
+        const peakRos = Math.min(92, Math.max(target.ros + 24, 40));
+        ros = day < 3.25 ? 5 + (peakRos - 5) * smooth(0.9, 3.25, day) : peakRos - (peakRos - target.ros) * smooth(3.25, 4.9, day);
+      }
+      if (target.lipid > 10) {
+        const peakLipid = Math.min(84, Math.max(target.lipid + 25, 42));
+        lip = day < 3.35 ? 4 + (peakLipid - 4) * smooth(1.25, 3.35, day) : peakLipid - (peakLipid - target.lipid) * smooth(3.35, 4.9, day);
+      }
+      if (state.exposure === 'mehp' && state.genetic === 'hspa1b_oe') {
+        const peakAc = Math.min(56, Math.max(target.acsl4 + 34, 42));
+        ac = day < 3.35 ? 4 + (peakAc - 4) * smooth(1.15, 3.35, day) : peakAc - (peakAc - target.acsl4) * smooth(3.35, 4.9, day);
+      }
+    } else {
+      blast = 100 - (100 - target.blast) * smooth(1.4, 4.7, day);
+    }
+    current.push({ day, acsl4: clamp(ac, 0, 100), ros: clamp(ros, 0, 100), lipid: clamp(lip, 0, 100), blast: clamp(blast, 0, 100) });
+    baseline.push({ day, acsl4: 5, ros: 5, lipid: 4, blast: 100 });
+  }
+  return { current, baseline };
 }
 
 /* ---------- Three.js scene ---------- */
@@ -265,7 +396,12 @@ function buildEmbryoStages() {
   stages[5] = g5;
 
   Object.values(stages).forEach((g) => {
-    g.traverse((o) => { if (o.isMesh) { o.userData.baseScale = 1; } });
+    g.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      o.userData.baseOpacity = o.material.opacity ?? 1;
+      o.userData.baseDepthWrite = o.material.depthWrite !== false;
+      o.material.transparent = true;
+    });
   });
   return stages;
 }
@@ -419,15 +555,40 @@ arrestRing.position.y = -0.48;
 arrestRing.visible = false;
 scene.add(arrestRing);
 
-function setEmbryoStage(index) {
-  if (!stageGroups[index]) return;
-  if (state.stageIndex !== index) {
-    Object.values(stageGroups).forEach((g) => { g.visible = false; });
-    stageGroups[index].visible = true;
-    stageGroups[index].scale.setScalar(0.88);
-    state.stageIndex = index;
+function stageMixForDay(day) {
+  const bounds = [1.55, 2.55, 3.55, 4.55];
+  const half = 0.18;
+  for (let i = 0; i < bounds.length; i++) {
+    const b = bounds[i];
+    if (day >= b - half && day <= b + half) {
+      const t = smooth(b - half, b + half, day);
+      return [{ index: i + 1, alpha: 1 - t }, { index: i + 2, alpha: t }];
+    }
+  }
+  const index = day < bounds[0] ? 1 : day < bounds[1] ? 2 : day < bounds[2] ? 3 : day < bounds[3] ? 4 : 5;
+  return [{ index, alpha: 1 }];
+}
+
+function applyEmbryoMix(day) {
+  const mix = stageMixForDay(day);
+  const amounts = new Map(mix.map((x) => [x.index, x.alpha]));
+  const primary = mix.reduce((a, b) => (b.alpha > a.alpha ? b : a)).index;
+  for (const [key, group] of Object.entries(stageGroups)) {
+    const alpha = amounts.get(Number(key)) || 0;
+    group.visible = alpha > 0.004;
+    if (!group.visible) continue;
+    group.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      o.material.opacity = (o.userData.baseOpacity ?? 1) * alpha;
+      o.material.depthWrite = (o.userData.baseDepthWrite ?? true) && alpha > 0.98;
+    });
+    group.scale.setScalar(0.88 + 0.12 * alpha);
+  }
+  if (state.stageIndex !== primary) {
+    state.stageIndex = primary;
     activeStagePop = 0;
   }
+  return primary;
 }
 
 function resize() {
@@ -441,9 +602,83 @@ function resize() {
   else camera.position.set(3.6, 1.35, 7.0);
   camera.updateProjectionMatrix();
   controls.update();
+  drawTrajectory();
 }
 const resizeObserver = new ResizeObserver(resize);
 resizeObserver.observe(canvasWrap);
+
+function drawTrajectory() {
+  const canvasEl = $('#trajectoryCanvas');
+  if (!canvasEl) return;
+  const rect = canvasEl.getBoundingClientRect();
+  if (rect.width < 20 || rect.height < 20) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+  if (canvasEl.width !== cw || canvasEl.height !== ch) {
+    canvasEl.width = cw;
+    canvasEl.height = ch;
+  }
+  const ctx = canvasEl.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+  const pad = { l: 42, r: 18, t: 16, b: 30 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const x = (day) => pad.l + ((day - 1) / 4) * pw;
+  const y = (v) => pad.t + (1 - clamp(v, 0, 100) / 100) * ph;
+
+  ctx.lineWidth = 1;
+  ctx.font = '10px Consolas, monospace';
+  ctx.fillStyle = '#7b8982';
+  ctx.strokeStyle = '#e2e8e1';
+  for (const v of [0, 25, 50, 75, 100]) {
+    ctx.beginPath(); ctx.moveTo(pad.l, y(v)); ctx.lineTo(W - pad.r, y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(String(v), pad.l - 7, y(v) + 3);
+  }
+  ctx.textAlign = 'center';
+  for (let d = 1; d <= 5; d++) ctx.fillText(`Day ${d}`, x(d), H - 9);
+
+  const { current, baseline } = trajectorySeries();
+  function drawLine(series, key, color, width = 2, dash = []) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash(dash);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    series.forEach((p, i) => {
+      const px = x(p.day), py = y(p[key]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawLine(baseline, 'blast', '#9db4ad', 1.5, [5, 5]);
+  drawLine(current, 'acsl4', '#d97706', 2.1);
+  drawLine(current, 'ros', '#d1526b', 2.1);
+  drawLine(current, 'lipid', '#9a6a2d', 2.1);
+  drawLine(current, 'blast', '#20a18c', 2.5);
+
+  const idx = clamp(Math.round((state.day - 1) * 10), 0, current.length - 1);
+  const p = current[idx];
+  ctx.save();
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = '#6a7e76';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x(state.day), pad.t); ctx.lineTo(x(state.day), pad.t + ph); ctx.stroke();
+  ctx.restore();
+  const dots = [['acsl4', '#d97706'], ['ros', '#d1526b'], ['lipid', '#9a6a2d'], ['blast', '#20a18c']];
+  for (const [key, color] of dots) {
+    ctx.beginPath();
+    ctx.arc(x(state.day), y(p[key]), 3.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+}
 
 /* ---------- UI rendering ---------- */
 
@@ -474,6 +709,7 @@ function renderExperimentUI() {
   const m = state.metrics;
   const info = EXPOSURE_INFO[state.exposure];
   $$('#exposureType button').forEach((b) => b.classList.toggle('active', b.dataset.exposure === state.exposure));
+  $$('#geneticType button').forEach((b) => b.classList.toggle('active', b.dataset.genetic === state.genetic));
   $('#exposureHint').textContent = info.hint;
   $('#intensity').value = String(state.intensity);
   $('#intensityVal').textContent = String(Math.round(state.intensity));
@@ -481,22 +717,32 @@ function renderExperimentUI() {
   $$('.protect-toggle').forEach((b) => b.classList.toggle('active', !!state.protect[b.dataset.protect]));
 
   if (state.exposure === 'h2o2') {
-    $('#protectHint').textContent = 'H₂O₂ 情景：淫羊藿苷有直接保护研究；HSPA1B 不是该研究直接处理，PRDX2 为抗氧化机制线索。';
+    $('#geneticHint').textContent = '2017 年 H₂O₂ 研究未直接测试这些遗传扰动；选择后会标记为“模型推演”。';
+    $('#protectHint').textContent = 'H₂O₂ 情景：淫羊藿苷有直接保护研究；PRDX2 为抗氧化机制线索。';
   } else if (state.exposure === 'mehp') {
-    $('#protectHint').textContent = 'MEHP 情景：HSPA1B 降解 ACSL4 有直接胚胎实验证据；PRDX2/淫羊藿苷仅作抗氧化研究线索。';
+    $('#geneticHint').textContent = '2026 年研究直接验证：Hspa1b 过表达缓解 MEHP；Hspa1b 敲低损伤发育；同时敲低 Acsl4 可恢复发育。';
+    $('#protectHint').textContent = 'PRDX2 / 淫羊藿苷在 MEHP 胚胎阻滞中的直接救援尚未验证，只作为抗氧化线索。';
   } else {
-    $('#protectHint').textContent = '无暴露情景下保护开关不产生明显变化。';
+    $('#geneticHint').textContent = '直接证据：Hspa1b 敲低损害囊胚形成；同时敲低 Acsl4 可恢复发育。';
+    $('#protectHint').textContent = '无暴露情景下抗氧化开关不产生明显变化。';
   }
 
+  state.evidence = evidenceForScenario();
   const outcome = exposureOutcome();
   const card = $('#outcomeCard');
   card.classList.remove('good', 'warn');
   card.classList.add(outcome.tone);
-  $('#outcomeKicker').textContent = outcome.kicker;
+  $('#outcomeKicker').textContent = '实验结论';
   $('#outcomeTitle').textContent = (m.arrested && state.day < 3.75 && !outcome.title.startsWith('当前条件下'))
     ? `当前条件下：${outcome.title}`
     : outcome.title;
   $('#outcomeText').textContent = outcome.text;
+  const pill = $('#evidencePill');
+  pill.textContent = state.evidence.label;
+  pill.className = `evidence-pill ${state.evidence.tone === 'direct' ? '' : state.evidence.tone}`.trim();
+  const tb = $('#trajectoryBadge');
+  tb.textContent = state.evidence.label;
+  tb.className = `trajectory-badge ${state.evidence.tone === 'direct' ? '' : state.evidence.tone}`.trim();
 
   setMeter('acsl4', m.acsl4, m.knownAcsl4);
   setMeter('ros', m.ros, true);
@@ -507,14 +753,27 @@ function renderExperimentUI() {
   $('.pathway-node[data-node="acsl4"]').classList.toggle('active', m.knownAcsl4 && m.acsl4 > 25);
   $('.pathway-node[data-node="lipid"]').classList.toggle('active', m.lipid > 28);
   $('.pathway-node[data-node="arrest"]').classList.toggle('active', m.arrested);
-  $('.rescue-line[data-rescue="hspa1b"]').classList.toggle('active', state.protect.hspa1b && state.exposure !== 'none');
+  const hspLine = $('.rescue-line[data-rescue="hspa1b"]');
+  if (state.genetic === 'double_kd') {
+    hspLine.innerHTML = '<b>Hspa1b + Acsl4 双敲低</b> → 去除 ACSL4，恢复脂质稳态';
+    hspLine.classList.add('active');
+  } else if (state.genetic === 'hspa1b_oe') {
+    hspLine.innerHTML = '<b>Hspa1b 过表达</b> → K48 泛素化 → 蛋白酶体降解 ACSL4';
+    hspLine.classList.add('active');
+  } else if (state.genetic === 'hspa1b_kd') {
+    hspLine.innerHTML = '<b>Hspa1b 敲低</b> → ACSL4 积累 → 脂质过氧化升高';
+    hspLine.classList.remove('active');
+  } else {
+    hspLine.innerHTML = '<b>HSPA1B</b> → K48 泛素化 → 蛋白酶体降解 ACSL4';
+    hspLine.classList.remove('active');
+  }
   $('.rescue-line[data-rescue="antioxidant"]').classList.toggle('active', m.antioxidantActive && state.exposure !== 'none');
 
   const tagP = $('#tagParticles');
   tagP.textContent = info.particleLabel || '暴露粒子';
   tagP.classList.toggle('show', state.exposure !== 'none' && state.intensity > 0);
   $('#tagRos').classList.toggle('show', m.ros > 20);
-  $('#tagProteasome').classList.toggle('show', state.protect.hspa1b && state.exposure !== 'none');
+  $('#tagProteasome').classList.toggle('show', state.genetic === 'hspa1b_oe' && state.exposure !== 'none');
   $('#tagShield').classList.toggle('show', m.antioxidantActive && state.exposure !== 'none');
 
   exposureParticles.visible = state.exposure !== 'none' && state.intensity > 0;
@@ -523,10 +782,11 @@ function renderExperimentUI() {
   rosMaterial.opacity = clamp(0.16 + m.ros / 100 * 0.75, 0.12, 0.9);
   lipidDrops.visible = m.lipid > 13;
   lipidMaterial.opacity = clamp(0.2 + m.lipid / 100 * 0.66, 0.15, 0.9);
-  proteasomeGroup.visible = state.protect.hspa1b && state.exposure !== 'none';
-  ubTags.visible = state.protect.hspa1b && state.exposure !== 'none';
+  proteasomeGroup.visible = state.genetic === 'hspa1b_oe' && state.exposure !== 'none';
+  ubTags.visible = state.genetic === 'hspa1b_oe' && state.exposure !== 'none';
   shieldRings.visible = m.antioxidantActive && state.exposure !== 'none';
   arrestRing.visible = m.arrested;
+  drawTrajectory();
 }
 
 function renderDayUI() {
@@ -561,9 +821,15 @@ function renderDayUI() {
   if (m.arrested && state.day >= 3.75) {
     text = 'Day 4 桑椹胚：细胞已经致密化，但跨向囊胚的转换被阻滞。';
     note.classList.add('warn');
-  } else if (state.protect.hspa1b && state.exposure === 'mehp' && state.day >= 3.55) {
-    text = 'HSPA1B 通过 K48 泛素化把 ACSL4 送入蛋白酶体，脂质过氧化下降，胚胎继续向囊胚发育。';
+  } else if (state.genetic === 'hspa1b_oe' && state.exposure === 'mehp' && state.day >= 3.55) {
+    text = 'Hspa1b 过表达通过 K48 泛素化把 ACSL4 送入蛋白酶体，脂质过氧化下降，胚胎继续向囊胚发育。';
     note.classList.add('good');
+  } else if (state.genetic === 'double_kd' && state.day >= 3.55) {
+    text = 'Hspa1b + Acsl4 双敲低去除了 ACSL4 积累的来源，脂质稳态和囊胚形成恢复。';
+    note.classList.add('good');
+  } else if (state.genetic === 'hspa1b_kd' && state.day >= 3.55) {
+    text = 'Hspa1b 敲低使 ACSL4 无法及时降解，脂质过氧化升高，胚胎更易停在桑椹胚阶段。';
+    note.classList.add('warn');
   } else if (state.exposure === 'h2o2' && state.protect.icariin && state.day >= 3.55) {
     text = '淫羊藿苷作为抗氧化保护线索，减轻 H₂O₂ 诱导的氧化损伤。';
     note.classList.add('good');
@@ -578,9 +844,16 @@ function renderDayUI() {
   else if (state.day >= m.maxReach - 0.01) btn.textContent = '重新播放';
   else btn.textContent = '继续发育';
 
-  zonaShell.material.opacity = stage.index === 5 ? 0.085 : 0.14;
-  zonaWire.material.opacity = stage.index === 5 ? 0.03 : 0.055;
-  setEmbryoStage(stage.index);
+  const morph = morphAt(state.day);
+  $('#mCell').textContent = String(morph.cells);
+  $('#mCompaction').textContent = `${morph.compaction}%`;
+  $('#mCavity').textContent = `${morph.cavity}%`;
+  $('#mZona').textContent = `${morph.zona}%`;
+
+  zonaShell.material.opacity = 0.14 - smooth(4.0, 5.0, state.day) * 0.055;
+  zonaWire.material.opacity = 0.055 - smooth(4.0, 5.0, state.day) * 0.025;
+  applyEmbryoMix(state.day);
+  drawTrajectory();
 }
 
 function refreshMetrics({ autoResume = true } = {}) {
@@ -624,6 +897,13 @@ $('#intensity').addEventListener('input', (e) => {
   refreshMetrics();
 });
 
+$('#geneticType').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-genetic]');
+  if (!b) return;
+  state.genetic = b.dataset.genetic;
+  refreshMetrics();
+});
+
 $$('.protect-toggle').forEach((b) => b.addEventListener('click', () => {
   state.protect[b.dataset.protect] = !state.protect[b.dataset.protect];
   refreshMetrics();
@@ -632,12 +912,43 @@ $$('.protect-toggle').forEach((b) => b.addEventListener('click', () => {
 $('#btnReset').addEventListener('click', () => {
   state.exposure = 'mehp';
   state.intensity = 70;
-  state.protect = { hspa1b: false, prdx2: false, icariin: false };
+  state.genetic = 'normal';
+  state.protect = { prdx2: false, icariin: false };
   state.day = 1;
   state.playing = !reducedMotion;
   state.metrics = metricsFor();
   renderExperimentUI();
   renderDayUI();
+});
+
+$('#btnExport').addEventListener('click', () => {
+  const m = state.metrics;
+  const record = {
+    project: 'EmbryoOxidativeLab',
+    version: '1.1.0',
+    generated_at: new Date().toISOString(),
+    scenario: {
+      exposure: state.exposure,
+      intensity: state.intensity,
+      genetic: state.genetic,
+      protect: { ...state.protect },
+      day: Number(state.day.toFixed(2)),
+      metrics: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === 'number' ? Number(v.toFixed(2)) : v])),
+      evidence: state.evidence,
+      morphometrics: morphAt(state.day),
+    },
+    evidence: EVIDENCE,
+    boundary: '小鼠实验教学情景，不是人体剂量、个人风险预测或治疗处方。',
+  };
+  const blob = new Blob([JSON.stringify(record, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `embryo-oxidative-${state.exposure}-${state.genetic}-day${state.day.toFixed(1)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 $('#btnPlay').addEventListener('click', () => {
@@ -760,15 +1071,14 @@ function tick(now) {
     renderDayUI();
   }
 
+  for (const group of Object.values(stageGroups)) {
+    if (!group.visible) continue;
+    group.rotation.y += dt * (state.playing ? 0.13 : 0.035);
+    group.position.x = 0;
+  }
   const current = stageGroups[state.stageIndex];
-  if (current) {
-    activeStagePop = Math.min(1, activeStagePop + dt * 4.2);
-    const eased = 1 - Math.pow(1 - activeStagePop, 3);
-    current.scale.setScalar(0.88 + 0.12 * eased);
-    current.rotation.y += dt * (state.playing ? 0.13 : 0.035);
-    if (state.metrics.arrested && state.stageIndex === 4) {
-      current.position.x = Math.sin(elapsed * 28) * 0.0035;
-    } else current.position.x = 0;
+  if (current && state.metrics.arrested && state.stageIndex === 4) {
+    current.position.x = Math.sin(elapsed * 28) * 0.0035;
   }
   embryoRoot.rotation.z = Math.sin(elapsed * 0.34) * 0.018;
   updateParticles(dt);
@@ -781,16 +1091,14 @@ function init() {
   state.metrics = metricsFor();
   if (state.day > state.metrics.maxReach) state.day = state.metrics.maxReach;
   state.stageIndex = 0;
-  setEmbryoStage(stageForDay(state.day).index);
-  activeStagePop = 1;
-  if (stageGroups[state.stageIndex]) stageGroups[state.stageIndex].scale.setScalar(1);
+  applyEmbryoMix(state.day);
   renderExperimentUI();
   renderDayUI();
   resize();
   window.__oxidativeLab = state;
   window.__oxidativeLabScene = {
     renderer, scene, camera, controls, stageGroups, exposureParticles, rosParticles, lipidDrops,
-    proteasomeGroup, ubTags, shieldRings, arrestRing,
+    proteasomeGroup, ubTags, shieldRings, arrestRing, trajectorySeries, morphAt,
   };
   requestAnimationFrame(tick);
 }
