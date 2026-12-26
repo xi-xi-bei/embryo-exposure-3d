@@ -141,16 +141,16 @@ const MODULES = {
 };
 
 const CHECK_LABELS = {
-  profile: '完整基线表达谱',
-  chemistry: '规范扰动信息（SMILES / CID / 浓度 / 时间）',
-  controls: '对照与 ExpressionDecoder',
-  validation: '独立验证数据',
-  wetlab: '湿实验结果',
+  profile: '人源、同细胞类型基线表达谱',
+  chemistry: '同扰动方案（化合物 / 剂量 / 时长 / 溶剂）',
+  controls: '可配准表达谱（基因词表 / 表达单位 / 批次 / 对照 / 解码器）',
+  validation: '独立同扰动验证数据',
+  wetlab: '同读出的湿实验结果',
 };
 
 const state = {
   exposure: 'dehp',
-  context: 'mouse',
+  context: 'human',
   focus: 'steroid',
   checks: {
     profile: false,
@@ -200,7 +200,7 @@ function buildBrief() {
 
   return {
     project: 'EmbryoOxidativeLab · Leydig 细胞扰动假设工作台',
-    version: '1.2.0',
+    version: '1.3.0',
     generated_at: new Date().toISOString(),
     mode: 'static_hypothesis_planning_only',
     model_not_run: true,
@@ -213,6 +213,16 @@ function buildBrief() {
       focus_label: module.title,
       species: context.species,
       candidate_genes: module[context.species],
+    },
+    human_leydig_data_gate: {
+      target: 'human Leydig cells',
+      required: [
+        'human and same cell type',
+        'same perturbation compound, dose, duration, vehicle and combination order',
+        'registrable expression profile, gene vocabulary, units, batch, control and decoder',
+        'quality metadata plus independent same-perturbation validation or wet-lab readout',
+      ],
+      note: '缺一项只能视为线索，不能当作人源 Leydig 计算证据。',
     },
     readiness: {
       ready_items: currentReadyCount(),
