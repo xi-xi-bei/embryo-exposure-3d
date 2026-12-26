@@ -3692,7 +3692,66 @@ export const LEYDIG_SCREEN_DATA = {
             "direction_agrees": ""
           }
         ],
-        "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label."
+        "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label.",
+        "icariin_stage_sensitivity": {
+          "pooled": {
+            "n_cells": 2408,
+            "n_up": 36,
+            "n_down": 45,
+            "star_direction": "down",
+            "star_rank": 17
+          },
+          "stages": [
+            {
+              "stage_id": "le_11",
+              "stage_label": "≤11 pcw",
+              "n_cells": 291,
+              "n_up": 42,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 3.27052021,
+              "star_detection_fraction": 1.0,
+              "pooled_up_overlap_count": 25,
+              "pooled_down_overlap_count": 22,
+              "pooled_up_jaccard": 0.4717,
+              "pooled_down_jaccard": 0.3235
+            },
+            {
+              "stage_id": "12_15",
+              "stage_label": "12–15 pcw",
+              "n_cells": 837,
+              "n_up": 38,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 3.0739882,
+              "star_detection_fraction": 0.9832736,
+              "pooled_up_overlap_count": 15,
+              "pooled_down_overlap_count": 25,
+              "pooled_up_jaccard": 0.2542,
+              "pooled_down_jaccard": 0.3846
+            },
+            {
+              "stage_id": "ge_16",
+              "stage_label": "≥16 pcw",
+              "n_cells": 1280,
+              "n_up": 39,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 2.76737356,
+              "star_detection_fraction": 0.98828125,
+              "pooled_up_overlap_count": 12,
+              "pooled_down_overlap_count": 27,
+              "pooled_up_jaccard": 0.1905,
+              "pooled_down_jaccard": 0.4286
+            }
+          ],
+          "all_stage_runs_missing_star": true,
+          "any_stage_up": false,
+          "boundary": "胎龄分层用于检验合并 baseline 的敏感性；三层仍是域外 rank-only 结果，不能当作发育阶段效应或实验验证。"
+        }
       },
       "boundary": "Icariin 在 FetalLeydig 自定义 baseline 上的 out-of-domain rank-only 结果；无连续 LFC，无实验验证。"
     },
@@ -3854,7 +3913,66 @@ export const LEYDIG_SCREEN_DATA = {
             "direction_agrees": ""
           }
         ],
-        "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label."
+        "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label.",
+        "icariin_stage_sensitivity": {
+          "pooled": {
+            "n_cells": 2408,
+            "n_up": 45,
+            "n_down": 45,
+            "star_direction": "down",
+            "star_rank": 24
+          },
+          "stages": [
+            {
+              "stage_id": "le_11",
+              "stage_label": "≤11 pcw",
+              "n_cells": 291,
+              "n_up": 44,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 3.27052021,
+              "star_detection_fraction": 1.0,
+              "pooled_up_overlap_count": 8,
+              "pooled_down_overlap_count": 6,
+              "pooled_up_jaccard": 0.0988,
+              "pooled_down_jaccard": 0.0714
+            },
+            {
+              "stage_id": "12_15",
+              "stage_label": "12–15 pcw",
+              "n_cells": 837,
+              "n_up": 45,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 3.0739882,
+              "star_detection_fraction": 0.9832736,
+              "pooled_up_overlap_count": 9,
+              "pooled_down_overlap_count": 22,
+              "pooled_up_jaccard": 0.1111,
+              "pooled_down_jaccard": 0.3235
+            },
+            {
+              "stage_id": "ge_16",
+              "stage_label": "≥16 pcw",
+              "n_cells": 1280,
+              "n_up": 44,
+              "n_down": 45,
+              "star_direction": "not_in_toplist",
+              "star_rank": "",
+              "star_baseline_mean_log1p_cp10k": 2.76737356,
+              "star_detection_fraction": 0.98828125,
+              "pooled_up_overlap_count": 14,
+              "pooled_down_overlap_count": 4,
+              "pooled_up_jaccard": 0.1867,
+              "pooled_down_jaccard": 0.0465
+            }
+          ],
+          "all_stage_runs_missing_star": true,
+          "any_stage_up": false,
+          "boundary": "胎龄分层用于检验合并 baseline 的敏感性；三层仍是域外 rank-only 结果，不能当作发育阶段效应或实验验证。"
+        }
       },
       "boundary": "Icariin 在 FetalLeydig 自定义 baseline 上的 out-of-domain rank-only 结果；无连续 LFC，无实验验证。"
     }

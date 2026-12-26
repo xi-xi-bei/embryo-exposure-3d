@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>Leydig 扰动 3D 探索｜CellGemma 人源细胞系虚拟扰动</title>
   <link rel="stylesheet" href="styles.css?v=1.6.0" />
-  <link rel="stylesheet" href="leydig-perturbation.css?v=1.6.0" />
+  <link rel="stylesheet" href="leydig-perturbation.css?v=1.8.0" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -152,6 +152,14 @@
           <div class="lp-custom-meta" id="customMeta"></div>
           <div class="lp-custom-modules" id="customModules"></div>
           <p class="lp-custom-anchor lp-hidden" id="customAnchor"></p>
+          <div class="lp-stage-sensitivity lp-hidden" id="icariinStageSensitivity">
+            <div class="lp-stage-sensitivity-head">
+              <span>胎龄分层敏感性</span>
+              <small id="icariinStageSummary">—</small>
+            </div>
+            <div class="lp-stage-sensitivity-grid" id="icariinStageRows"></div>
+            <p id="icariinStageNote"></p>
+          </div>
           <p>只保留模型 +GENE / -GENE 排序；无 ExpressionDecoder、无连续 LFC，不是 FetalLeydig 实测。</p>
         </div>
 
@@ -237,6 +245,6 @@
     <p>Leydig 扰动 3D 探索 · 预计算人源细胞系虚拟扰动 · 非人源 Leydig 实测 · 非临床建议</p>
   </footer>
 
-  <script type="module" src="leydig-perturbation.js?v=1.7.0"></script>
+  <script type="module" src="leydig-perturbation.js?v=1.8.0"></script>
 </body>
 </html>

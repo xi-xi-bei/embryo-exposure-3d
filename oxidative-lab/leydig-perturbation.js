@@ -623,6 +623,35 @@ function renderTask() {
       anchor.textContent = '';
       anchor.classList.add('lp-hidden');
     }
+    const stageRoot = $('#icariinStageSensitivity');
+    const stageInfo = info.icariin_stage_sensitivity || {};
+    if ((stageInfo.stages || []).length) {
+      const pooled = stageInfo.pooled || {};
+      const starLabel = (direction, rank) => {
+        if (direction === 'down') return `STAR 下调 #${rank}`;
+        if (direction === 'up') return `STAR 上调 #${rank}`;
+        return 'STAR 未进入候选';
+      };
+      stageRoot.classList.remove('lp-hidden');
+      $('#icariinStageSummary').textContent =
+        `合并 ${Number(pooled.n_cells || 0).toLocaleString()} cells · ${pooled.n_up || 0} 上调 / ${pooled.n_down || 0} 下调`;
+      $('#icariinStageRows').innerHTML = stageInfo.stages
+        .map((stage) => `<div class="lp-stage-sensitivity-row">
+          <b>${stage.stage_label}</b>
+          <span>${Number(stage.n_cells || 0).toLocaleString()} cells · ${stage.n_up} 上调 / ${stage.n_down} 下调</span>
+          <strong>${starLabel(stage.star_direction, stage.star_rank)}</strong>
+          <small>与合并下调重合 ${stage.pooled_down_overlap_count}/45 · J ${Number(stage.pooled_down_jaccard || 0).toFixed(2)}</small>
+        </div>`)
+        .join('');
+      const pooledLabel = starLabel(pooled.star_direction, pooled.star_rank);
+      $('#icariinStageNote').textContent = stageInfo.all_stage_runs_missing_star
+        ? `合并 baseline 为 ${pooledLabel}；三个胎龄层分别运行后 STAR 都没有进入 Top 45。说明之前的下调信号对胎龄合并和生成排序敏感，没有出现“随胎龄翻向”，不能当作稳定的 Icariin 效应。`
+        : `合并 baseline 为 ${pooledLabel}；胎龄分层结果见上方，仅用于敏感性检查，仍需实验验证。`;
+    } else {
+      stageRoot.classList.add('lp-hidden');
+      $('#icariinStageRows').innerHTML = '';
+      $('#icariinStageNote').textContent = '';
+    }
     note.textContent =
       `自定义 FetalLeydig baseline 的 rank-only 输出：${(task.up || []).length} 上调 / ${(task.down || []).length} 下调。` +
       '没有调用 ExpressionDecoder，不生成连续 LFC；词表切换会改变输出。';

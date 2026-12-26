@@ -172,6 +172,31 @@
 .lp-custom-module b { margin: 2px 0; color: var(--teal-strong); font: 750 9px "Consolas", monospace; }
 .lp-custom-module small { color: #6f7e78; font-size: 8.1px; line-height: 1.3; }
 .lp-custom-anchor { margin: 0 0 6px !important; color: #8a3c50 !important; font-weight: 650; }
+.lp-stage-sensitivity {
+  margin: 7px 0 8px; padding: 7px 8px; border-radius: 6px;
+  border: 1px solid #c9d8d5; background: #fff;
+}
+.lp-stage-sensitivity-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; margin-bottom: 6px;
+}
+.lp-stage-sensitivity-head span { color: #315c56; font-size: 8.8px; font-weight: 800; }
+.lp-stage-sensitivity-head small { color: #71827d; font: 700 8px "Consolas", monospace; }
+.lp-stage-sensitivity-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+}
+.lp-stage-sensitivity-row {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 5px 6px; border-radius: 5px; background: #f4f8f7;
+}
+.lp-stage-sensitivity-row b { color: var(--ink); font-size: 8.3px; }
+.lp-stage-sensitivity-row span { color: #63716d; font-size: 7.4px; }
+.lp-stage-sensitivity-row strong { color: #8a3c50; font-size: 8px; }
+.lp-stage-sensitivity-row small { color: #71817b; font-size: 7.1px; line-height: 1.25; }
+.lp-stage-sensitivity > p {
+  margin: 6px 0 0 !important; color: #8a3c50 !important;
+  font-size: 8.2px !important; line-height: 1.4;
+}
 .lp-custom-panel > p { margin: 0; color: #8a3c50; font-size: 9.2px; line-height: 1.45; }
 .lp-wang-panel {
   margin-bottom: 10px; padding: 9px 10px; border-radius: 7px;
@@ -283,4 +308,5 @@
   .lp-task-grid { grid-template-columns: repeat(2, 1fr); }
   .lp-task-grid button { min-height: 38px; }
   .lp-overlap-grid { grid-template-columns: 1fr; }
+  .lp-stage-sensitivity-grid { grid-template-columns: 1fr; }
 }
