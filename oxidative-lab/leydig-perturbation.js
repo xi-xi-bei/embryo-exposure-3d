@@ -31,6 +31,19 @@ function prettyLabel(task) {
 }
 
 function taskScope(task) {
+  if (task.mode === 'fetal_rank_only') {
+    const info = task.fetal_rank_only || {};
+    const vocabulary = String(info.vocabulary_dataset || '').toUpperCase();
+    return {
+      tag: 'FetalLeydig 自定义 baseline · rank-only',
+      title: `FetalLeydig · ${prettyLabel(task)}`,
+      text: '研究一 E-MTAB-10551 的 2,408 个 FetalLeydig 细胞构造的自定义 baseline。没有 FetalLeydig 专用 ExpressionDecoder，因此只保留 +GENE/-GENE 排序。',
+      contextLabel: `${vocabulary} 词表 · FetalLeydig baseline`,
+      contextNote: '自定义 baseline 是域外探索；结果不能转成连续 LFC，也不是 FetalLeydig 实测。',
+      sub: `${vocabulary} 词表 · rank-only · 无 ExpressionDecoder`,
+      scope: '域外探索 · FetalLeydig rank-only',
+    };
+  }
   if (task.kind === 'drug') {
     return {
       tag: '人源细胞系药物虚拟扰动',
@@ -496,7 +509,7 @@ function buildSeedNodes(task) {
       seedRoot.add(label);
     }
   });
-  seedRoot.visible = state.showSeed;
+  seedRoot.visible = state.showSeed && task.mode !== 'fetal_rank_only';
 }
 
 function resetView() {
@@ -527,11 +540,12 @@ function renderTask() {
   const mimic = (task.mimic_genes || []).length;
   const rescue = (task.rescue_genes || []).length;
   const totalOverlap = mimic + rescue;
+  const isCustom = task.mode === 'fetal_rank_only';
 
   $$('.lp-task-grid button').forEach((button) => {
     button.classList.toggle('active', button.dataset.task === task.id);
   });
-  $$('#taskTable tr').forEach((row) => {
+  $$('#taskTable tr, #customTable tr').forEach((row) => {
     row.classList.toggle('active', row.dataset.task === task.id);
   });
 
@@ -544,6 +558,66 @@ function renderTask() {
   $('#scopeTag').textContent = scope.tag;
   $('#scopeTitle').textContent = scope.title;
   $('#scopeText').textContent = scope.text;
+  const seedButton = $('#btnSeed');
+  if (isCustom) {
+    seedButton.disabled = true;
+    seedButton.classList.remove('active');
+    seedButton.setAttribute('aria-pressed', 'false');
+    $('#seedLegend').classList.add('off');
+  } else {
+    seedButton.disabled = false;
+    seedButton.classList.toggle('active', state.showSeed);
+    seedButton.setAttribute('aria-pressed', String(state.showSeed));
+    $('#seedLegend').classList.toggle('off', !state.showSeed);
+  }
+
+  renderGeneList($('#upList'), task.up || [], 'up', overlapGenes);
+  renderGeneList($('#downList'), task.down || [], 'down', overlapGenes);
+  $('#overlapGrid').classList.toggle('lp-hidden', isCustom);
+  $('#fullMatrixPanel').classList.toggle('lp-hidden', isCustom);
+  $('#wangPanel').classList.toggle('lp-hidden', isCustom);
+  $('#customRankPanel').classList.toggle('lp-hidden', !isCustom);
+
+  const note = $('#stageNote');
+  note.classList.remove('warn');
+  if (isCustom) {
+    const info = task.fetal_rank_only || {};
+    $('#customCoverage').textContent =
+      `${Number(info.n_cells || 0).toLocaleString()} cells · ` +
+      `${Number(info.present_in_source || 0).toLocaleString()}/${Number(info.vocabulary_gene_count || 0).toLocaleString()} genes`;
+    $('#customMeta').textContent =
+      `词表 ${String(info.vocabulary_dataset || '').toUpperCase()} · 缺失置 0 ${info.missing_set_to_zero} · ` +
+      `零全局偏移先验 · Decoder: OFF · 用时 ${info.elapsed_seconds}s`;
+    const moduleLabels = {
+      steroid: '类固醇',
+      ecm: 'ECM',
+      precursor: '前体',
+      sertoli_negative: 'Sertoli 负向',
+    };
+    $('#customModules').innerHTML = (info.module_comparison || [])
+      .map((row) => {
+        const net = Number(row.rank_only_net_toplist_direction || 0);
+        const agree = row.direction_agrees === true || row.direction_agrees === 'True';
+        return `<div class="lp-custom-module">
+          <span>${moduleLabels[row.module] || row.module}</span>
+          <b>研究一 ${Number(row.study1_human_fetal_leydig_delta).toFixed(4)} · rank ${net >= 0 ? '+' : ''}${net}</b>
+          <small>上调 ${row.rank_only_up_count} · 下调 ${row.rank_only_down_count} · 方向${agree ? '一致' : (row.direction_agrees === '' || row.direction_agrees == null ? '无命中' : '不一致')}</small>
+        </div>`;
+      })
+      .join('');
+    note.textContent =
+      `自定义 FetalLeydig baseline 的 rank-only 输出：${(task.up || []).length} 上调 / ${(task.down || []).length} 下调。` +
+      '没有调用 ExpressionDecoder，不生成连续 LFC；词表切换会改变输出。';
+    note.classList.add('warn');
+    $('#boundaryText').textContent =
+      '这是研究一人源 FetalLeydig 自定义 baseline 的 out-of-domain rank-only 探索。' +
+      '它可用于候选排序和模块对照，不能写成实测 RNA 变化、连续 LFC 或因果验证。';
+    state.burstStart = state.elapsed;
+    buildGeneNodes(task);
+    buildSeedNodes(task);
+    return;
+  }
+
   $('#mimicCount').textContent = String(mimic);
   $('#rescueCount').textContent = String(rescue);
   const full = task.full_matrix || {};
@@ -587,11 +661,6 @@ function renderTask() {
     })
     .join('');
 
-  renderGeneList($('#upList'), task.up || [], 'up', overlapGenes);
-  renderGeneList($('#downList'), task.down || [], 'down', overlapGenes);
-
-  const note = $('#stageNote');
-  note.classList.remove('warn');
   const spearmanText = spearman == null ? '—' : spearman.toFixed(3);
   note.textContent =
     `Top 90 重叠 ${totalOverlap} 个；全矩阵 Spearman ${spearmanText}（${Number(full.common_genes || 0).toLocaleString()} 个同源基因）。` +
@@ -610,9 +679,13 @@ function renderTask() {
 function buildControls() {
   const drugRoot = $('#drugTasks');
   const geneRootDom = $('#geneTasks');
+  const customRoot = $('#customTasks');
   const tableRoot = $('#taskTable');
+  const customTableRoot = $('#customTable');
+  const standardTasks = LEYDIG_SCREEN_DATA.tasks.filter((task) => task.mode !== 'fetal_rank_only');
+  const customTasks = LEYDIG_SCREEN_DATA.tasks.filter((task) => task.mode === 'fetal_rank_only');
 
-  LEYDIG_SCREEN_DATA.tasks.forEach((task) => {
+  standardTasks.forEach((task) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.task = task.id;
@@ -620,7 +693,17 @@ function buildControls() {
     (task.kind === 'drug' ? drugRoot : geneRootDom).appendChild(button);
   });
 
-  LEYDIG_SCREEN_DATA.tasks.forEach((task) => {
+  customTasks.forEach((task) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.task = task.id;
+    const tf = task.label.match(/(ESR1|TRPS1)/)?.[1] || task.label;
+    const vocab = String(task.fetal_rank_only?.vocabulary_dataset || '').toUpperCase();
+    button.textContent = `${tf} · ${vocab}`;
+    customRoot.appendChild(button);
+  });
+
+  standardTasks.forEach((task) => {
     const row = document.createElement('tr');
     row.dataset.task = task.id;
     const scope = task.kind === 'drug' ? 'Tahoe · 药物' : 'K562 · 敲低';
@@ -645,6 +728,29 @@ function buildControls() {
       renderTask();
     });
     tableRoot.appendChild(row);
+  });
+
+  customTasks.forEach((task) => {
+    const row = document.createElement('tr');
+    row.dataset.task = task.id;
+    const info = task.fetal_rank_only || {};
+    const moduleHits = (info.module_comparison || []).filter(
+      (item) => Number(item.rank_only_up_count) + Number(item.rank_only_down_count) > 0
+    ).length;
+    row.innerHTML = `
+      <td class="task-name">${prettyLabel(task)}</td>
+      <td class="scope-cell">${String(info.vocabulary_dataset || '').toUpperCase()}</td>
+      <td>${Number(info.n_cells || 0).toLocaleString()} cells · ${info.present_in_source}/${info.vocabulary_gene_count}</td>
+      <td>${(task.up || []).length}</td>
+      <td>${(task.down || []).length}</td>
+      <td>${moduleHits}/4</td>
+      <td>OFF</td>
+    `;
+    row.addEventListener('click', () => {
+      state.taskId = task.id;
+      renderTask();
+    });
+    customTableRoot.appendChild(row);
   });
 
   $$('.lp-task-grid').forEach((group) => {

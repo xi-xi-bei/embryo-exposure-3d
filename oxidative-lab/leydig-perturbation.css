@@ -25,6 +25,7 @@
 .lp-control-block:first-of-type { border-top: 0; padding-top: 0; }
 .lp-task-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .lp-kd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lp-custom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lp-task-grid button {
   min-height: 34px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px;
   background: #fff; color: var(--ink); font-size: 10.4px; font-weight: 750; line-height: 1.2;
@@ -46,6 +47,7 @@
 }
 .lp-seed-toggle.active .lp-toggle-dot { background: var(--teal); }
 .lp-seed-toggle.active .lp-toggle-dot::after { transform: translateX(12px); }
+.lp-seed-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
 .lp-seed-toggle strong, .lp-seed-toggle small { display: block; }
 .lp-seed-toggle strong { font-size: 10.7px; line-height: 1.3; }
 .lp-seed-toggle small { margin-top: 2px; color: var(--muted); font-size: 8.8px; line-height: 1.3; }
@@ -152,6 +154,24 @@
 .lp-program-chip span { color: #5c6c65; font-size: 8.1px; line-height: 1.2; }
 .lp-program-chip b { margin-top: 2px; color: var(--teal-strong); font: 750 9.4px "Consolas", monospace; }
 .lp-program-chip.neg b { color: #9b4b60; }
+.lp-hidden { display: none !important; }
+.lp-custom-panel {
+  margin-bottom: 10px; padding: 10px 11px; border-radius: 8px;
+  background: #edf7f7; border: 1px solid #b9dbd6;
+}
+.lp-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lp-custom-head span { color: #235f57; font-size: 9.8px; font-weight: 800; }
+.lp-custom-head b { color: var(--teal-strong); font: 750 9.3px "Consolas", monospace; }
+.lp-custom-meta { margin: 6px 0; color: #4e625c; font-size: 9.4px; line-height: 1.45; }
+.lp-custom-modules { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 7px 0; }
+.lp-custom-module {
+  padding: 6px 7px; border-radius: 6px; border: 1px solid #cfe1dd; background: #fff;
+}
+.lp-custom-module span, .lp-custom-module b, .lp-custom-module small { display: block; }
+.lp-custom-module span { color: #52645e; font-size: 8.5px; font-weight: 750; }
+.lp-custom-module b { margin: 2px 0; color: var(--teal-strong); font: 750 9px "Consolas", monospace; }
+.lp-custom-module small { color: #6f7e78; font-size: 8.1px; line-height: 1.3; }
+.lp-custom-panel > p { margin: 0; color: #8a3c50; font-size: 9.2px; line-height: 1.45; }
 .lp-wang-panel {
   margin-bottom: 10px; padding: 9px 10px; border-radius: 7px;
   background: #f6f1e4; border: 1px solid #dfd2b4;
@@ -216,6 +236,15 @@
 .lp-table tr:hover td { background: #f7faf8; }
 .lp-table .task-name { font-weight: 750; color: var(--ink); }
 .lp-table .scope-cell { color: var(--muted); }
+.lp-custom-table-wrap {
+  margin-top: 12px; overflow: auto; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface);
+  box-shadow: 0 5px 14px rgba(23,40,31,0.04);
+}
+.lp-custom-table-wrap h3 {
+  margin: 0; padding: 10px 12px; color: var(--teal-strong); font-size: 11px;
+  background: #f0f7f5; border-bottom: 1px solid var(--line);
+}
 
 @media (max-width: 1180px) {
   .lp-workbench { grid-template-columns: 270px minmax(390px, 1fr); }

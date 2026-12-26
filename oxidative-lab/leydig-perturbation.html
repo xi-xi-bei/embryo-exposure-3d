@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>Leydig 扰动 3D 探索｜CellGemma 人源细胞系虚拟扰动</title>
-  <link rel="stylesheet" href="styles.css?v=1.5.0" />
-  <link rel="stylesheet" href="leydig-perturbation.css?v=1.5.0" />
+  <link rel="stylesheet" href="styles.css?v=1.6.0" />
+  <link rel="stylesheet" href="leydig-perturbation.css?v=1.6.0" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -57,6 +57,12 @@
         <div class="lp-control-block">
           <label class="control-title">候选基因敲低 · K562</label>
           <div class="lp-task-grid lp-kd-grid" id="geneTasks" role="group" aria-label="选择基因敲低"></div>
+        </div>
+
+        <div class="lp-control-block">
+          <label class="control-title">FetalLeydig 自定义 baseline · rank-only</label>
+          <div class="lp-task-grid lp-custom-grid" id="customTasks" role="group" aria-label="选择FetalLeydig自定义baseline任务"></div>
+          <p class="control-hint">研究一 2,408 个 FetalLeydig 细胞；K562/Tahoe 两套词表敏感性；不调用 ExpressionDecoder，不生成连续 LFC。</p>
         </div>
 
         <div class="lp-control-block">
@@ -115,13 +121,13 @@
           <p id="scopeText"></p>
         </div>
 
-        <div class="lp-overlap-grid">
+        <div class="lp-overlap-grid" id="overlapGrid">
           <div><span>同向重叠</span><b id="mimicCount">0</b><small>模拟小鼠 DEHP 方向</small></div>
           <div><span>反向重叠</span><b id="rescueCount">0</b><small>反转小鼠 DEHP 方向</small></div>
           <div><span>全矩阵相关</span><b id="spearmanTop">0.00</b><small id="spearmanNote">完整同源基因</small></div>
         </div>
 
-        <div class="lp-fullmatrix-panel">
+        <div class="lp-fullmatrix-panel" id="fullMatrixPanel">
           <div class="lp-fullmatrix-head">
             <span>全矩阵程序富集</span>
             <small>1,000 次随机基因集</small>
@@ -129,13 +135,23 @@
           <div class="lp-program-grid" id="programGrid"></div>
         </div>
 
-        <div class="lp-wang-panel">
+        <div class="lp-wang-panel" id="wangPanel">
           <div class="lp-wang-head">
             <span>王世鄂 2019 完整矩阵锚点</span>
             <b id="wangHitCount">0/5</b>
           </div>
           <div class="lp-wang-list" id="wangAnchorList"></div>
           <p>命中按 |预测 LFC| ≥ 0.05 计算；芯片外的论文直接读出仍以睾酮、ROS 和线粒体膜电位为主。</p>
+        </div>
+
+        <div class="lp-custom-panel lp-hidden" id="customRankPanel">
+          <div class="lp-custom-head">
+            <span>FetalLeydig 自定义 baseline</span>
+            <b id="customCoverage">—</b>
+          </div>
+          <div class="lp-custom-meta" id="customMeta"></div>
+          <div class="lp-custom-modules" id="customModules"></div>
+          <p>只保留模型 +GENE / -GENE 排序；无 ExpressionDecoder、无连续 LFC，不是 FetalLeydig 实测。</p>
         </div>
 
         <div class="lp-gene-panel">
@@ -176,8 +192,8 @@
 
     <section class="lp-table-section" id="lpTable">
       <div class="section-head">
-        <div><p class="eyebrow">11 次试跑</p><h2>全部扰动与签名重叠</h2></div>
-        <p>重叠数 0–1，与随机期望约 0.7 接近；没有观察到强的人源细胞系保留。</p>
+        <div><p class="eyebrow">11 次标准筛选 + 4 次 FetalLeydig rank-only</p><h2>全部扰动与签名重叠</h2></div>
+        <p>标准筛选看全矩阵相关与程序富集；FetalLeydig 自定义 baseline 只看 rank-only 候选和与人源模块方向。</p>
       </div>
       <div class="lp-table-wrap">
         <table class="lp-table">
@@ -196,6 +212,23 @@
           <tbody id="taskTable"></tbody>
         </table>
       </div>
+      <div class="lp-custom-table-wrap">
+        <h3>FetalLeydig 自定义 baseline rank-only</h3>
+        <table class="lp-table">
+          <thead>
+            <tr>
+              <th>扰动</th>
+              <th>词表</th>
+              <th>Baseline</th>
+              <th>上调</th>
+              <th>下调</th>
+              <th>研究一模块命中</th>
+              <th>Decoder</th>
+            </tr>
+          </thead>
+          <tbody id="customTable"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
@@ -203,6 +236,6 @@
     <p>Leydig 扰动 3D 探索 · 预计算人源细胞系虚拟扰动 · 非人源 Leydig 实测 · 非临床建议</p>
   </footer>
 
-  <script type="module" src="leydig-perturbation.js?v=1.5.0"></script>
+  <script type="module" src="leydig-perturbation.js?v=1.6.0"></script>
 </body>
 </html>

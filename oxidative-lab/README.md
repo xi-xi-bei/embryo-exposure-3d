@@ -35,6 +35,7 @@ node EmbryoOxidativeLab/server.mjs 4180
 - **小鼠先验层**：外圈节点来自小鼠 DEHP 成年 Leydig 芯片候选的人同源基因，可开关显示。
 - **全矩阵严谨结果**：11 个任务均导出完整矩阵（Tahoe 19,720、K562 18,238 基因）；页面显示全同源基因 Spearman、4 个程序 NES/p 值和王世鄂 5 个锚点的完整 LFC/排名。
 - **王世鄂 2019 锚点**：`NR5A1 / CYP11A1 / HSD3B1 / HSD3B2 / HSD17B3` 在完整矩阵中均无 `|LFC| ≥ 0.05` 命中；该论文是定向实验读出，没有公开全转录组 DEG。
+- **FetalLeydig 自定义 baseline**：新增 `ESR1/TRPS1 × K562/Tahoe 词表` 4 个 rank-only 任务；使用研究一 `E-MTAB-10551` 的 2,408 个 FetalLeydig 细胞，不调用 ExpressionDecoder、不生成连续 LFC，自动关闭小鼠 DEHP 种子层，并显示研究一模块方向对照。
 - **结果边界**：Tahoe 药物任务全矩阵 Spearman 约 `0.002`，K562 敲低约 `-0.04`；氧化应激程序在 DEHP/MEHP 中偏正，MT 编码呼吸链偏负，但没有全局基因排序复现。
 
 ## 三种实验情景
