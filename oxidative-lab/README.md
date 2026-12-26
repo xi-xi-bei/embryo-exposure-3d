@@ -38,6 +38,7 @@ node EmbryoOxidativeLab/server.mjs 4180
 - **FetalLeydig 自定义 baseline**：共 6 个 rank-only 任务，包括 `ESR1/TRPS1 × K562/Tahoe 词表` 和 `Icariin × K562/Tahoe 词表`；使用研究一 `E-MTAB-10551` 的 2,408 个 FetalLeydig 细胞，不调用 ExpressionDecoder、不生成连续 LFC，自动关闭小鼠 DEHP 种子层，并显示研究一模块方向对照。
 - **Icariin 自定义 baseline 结果**：K562 词表 36 上调 / 45 下调，Tahoe 词表 45 上调 / 45 下调，两套词表均把 `STAR` 放入下调候选；这与王世鄂小鼠文献中支持类固醇生成、降低 ROS 的先验方向不一致，只能标为域外 rank-only 敏感性结果，不能写成 Icariin 真实抑制 `STAR`。
 - **Icariin 胎龄分层敏感性**：按 `≤11 pcw`（291 cells）、`12–15 pcw`（837 cells）、`≥16 pcw`（1,280 cells）分别运行后，K562/Tahoe 的六个分层结果都不再把 `STAR` 放入候选；只有合并 2,408 cells 时 `STAR` 分别位于 K562 下调第 17、Tahoe 下调第 24。页面显示这一差异，并标注它不是胎龄翻向，也不能当作稳定 Icariin 效应。
+- **TRPS1 / HSPA1B / ACSL4 / ESRRG 胎龄分层**：完成 24 次单基因虚拟敲低。`TRPS1` 与 `SCARB1` 未进入候选；`ACSL4`、`ESRRG` 本身及核心相关基因未入榜；`HSPA1B` 完整 KG 提示词下热休克模块三层上调 5–6 个，但最小提示词对照的 6 次结果全部降为 0 个上调，页面据此标注为提示词依赖信号。
 - **结果边界**：Tahoe 药物任务全矩阵 Spearman 约 `0.002`，K562 敲低约 `-0.04`；氧化应激程序在 DEHP/MEHP 中偏正，MT 编码呼吸链偏负，但没有全局基因排序复现。
 
 ## 三种实验情景
@@ -72,4 +73,4 @@ node EmbryoOxidativeLab/test_leydig.mjs
 node EmbryoOxidativeLab/test_leydig_perturbation.mjs
 ```
 
-`test_e2e.mjs` 使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。`test_leydig.mjs` 检查 Leydig 工作台的暴露与物种切换、候选基因面板、准备度、JSON 任务单、主页面入口和移动端布局。`test_leydig_perturbation.mjs` 检查 17 个预计算扰动任务（11 个标准任务 + 6 个 FetalLeydig rank-only 任务）、3D WebGL 非空、小鼠种子开关、Icariin 文献边界与胎龄分层面板、桌面/移动端布局与截图。
+`test_e2e.mjs` 使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。`test_leydig.mjs` 检查 Leydig 工作台的暴露与物种切换、候选基因面板、准备度、JSON 任务单、主页面入口和移动端布局。`test_leydig_perturbation.mjs` 检查 17 个预计算扰动任务（11 个标准任务 + 6 个 FetalLeydig rank-only 任务）、3D WebGL 非空、小鼠种子开关、Icariin/TRPS1 胎龄面板、四基因分层表与 HSPA1B 提示词边界、桌面/移动端布局与截图。

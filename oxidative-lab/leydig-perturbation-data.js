@@ -3134,7 +3134,8 @@ export const LEYDIG_SCREEN_DATA = {
             "rank_only_net_toplist_direction": 0,
             "direction_agrees": ""
           }
-        ]
+        ],
+        "stage_sensitivity": {}
       },
       "boundary": "FetalLeydig 自定义 baseline 的 out-of-domain rank-only 探索；无 ExpressionDecoder，不能生成连续 LFC。"
     },
@@ -3297,7 +3298,57 @@ export const LEYDIG_SCREEN_DATA = {
             "rank_only_net_toplist_direction": 0,
             "direction_agrees": ""
           }
-        ]
+        ],
+        "stage_sensitivity": {
+          "kind": "gene_target",
+          "feature_label": "TRPS1",
+          "pooled": {
+            "n_up": 43,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null
+          },
+          "stages": [
+            {
+              "stage_id": "le_11",
+              "stage_label": "≤11 pcw",
+              "n_cells": 291,
+              "n_up": 39,
+              "n_down": 45,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 0,
+              "module_down_count": 0
+            },
+            {
+              "stage_id": "12_15",
+              "stage_label": "12–15 pcw",
+              "n_cells": 837,
+              "n_up": 78,
+              "n_down": 6,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 0,
+              "module_down_count": 0
+            },
+            {
+              "stage_id": "ge_16",
+              "stage_label": "≥16 pcw",
+              "n_cells": 1280,
+              "n_up": 9,
+              "n_down": 0,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 0,
+              "module_down_count": 0
+            }
+          ],
+          "all_stage_target_missing": true,
+          "note": "K562 输出计数在三个胎龄层明显漂移；TRPS1 与 SCARB1 均未进入候选。"
+        }
       },
       "boundary": "FetalLeydig 自定义 baseline 的 out-of-domain rank-only 探索；无 ExpressionDecoder，不能生成连续 LFC。"
     },
@@ -3462,7 +3513,8 @@ export const LEYDIG_SCREEN_DATA = {
             "rank_only_net_toplist_direction": 0,
             "direction_agrees": ""
           }
-        ]
+        ],
+        "stage_sensitivity": {}
       },
       "boundary": "FetalLeydig 自定义 baseline 的 out-of-domain rank-only 探索；无 ExpressionDecoder，不能生成连续 LFC。"
     },
@@ -3539,7 +3591,57 @@ export const LEYDIG_SCREEN_DATA = {
             "rank_only_net_toplist_direction": 0,
             "direction_agrees": ""
           }
-        ]
+        ],
+        "stage_sensitivity": {
+          "kind": "gene_target",
+          "feature_label": "TRPS1",
+          "pooled": {
+            "n_up": 3,
+            "n_down": 0,
+            "target_direction": "not_in_toplist",
+            "target_rank": null
+          },
+          "stages": [
+            {
+              "stage_id": "le_11",
+              "stage_label": "≤11 pcw",
+              "n_cells": 291,
+              "n_up": 45,
+              "n_down": 45,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 0,
+              "module_down_count": 0
+            },
+            {
+              "stage_id": "12_15",
+              "stage_label": "12–15 pcw",
+              "n_cells": 837,
+              "n_up": 45,
+              "n_down": 45,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 6,
+              "module_down_count": 0
+            },
+            {
+              "stage_id": "ge_16",
+              "stage_label": "≥16 pcw",
+              "n_cells": 1280,
+              "n_up": 43,
+              "n_down": 45,
+              "target_direction": "not_in_toplist",
+              "target_rank": null,
+              "module_name": "ecm",
+              "module_up_count": 1,
+              "module_down_count": 0
+            }
+          ],
+          "all_stage_target_missing": true,
+          "note": "TRPS1 与 SCARB1 未进入候选；12–15 和 ≥16 pcw 出现 ECM 上调命中，但阶段重合有限。"
+        }
       },
       "boundary": "FetalLeydig 自定义 baseline 的 out-of-domain rank-only 探索；无 ExpressionDecoder，不能生成连续 LFC。"
     },
@@ -3694,6 +3796,8 @@ export const LEYDIG_SCREEN_DATA = {
         ],
         "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label.",
         "icariin_stage_sensitivity": {
+          "kind": "icariin_star",
+          "feature_label": "STAR",
           "pooled": {
             "n_cells": 2408,
             "n_up": 36,
@@ -3915,6 +4019,8 @@ export const LEYDIG_SCREEN_DATA = {
         ],
         "literature_anchor": "Wang lab Icariin studies report testosterone/steroidogenic support and ROS reduction in mouse Leydig models; that literature prior is not a Study1 custom-baseline label.",
         "icariin_stage_sensitivity": {
+          "kind": "icariin_star",
+          "feature_label": "STAR",
           "pooled": {
             "n_cells": 2408,
             "n_up": 45,
@@ -4001,6 +4107,467 @@ export const LEYDIG_SCREEN_DATA = {
       "present_in_source": 19061,
       "missing_set_to_zero": 659,
       "boundary": "Custom out-of-domain baseline. No K562/FetalLeydig ExpressionDecoder is valid for continuous LFC; use perturbation ranks only."
+    }
+  },
+  "stage_gene_sensitivity": {
+    "targets": [
+      "TRPS1",
+      "HSPA1B",
+      "ACSL4",
+      "ESRRG"
+    ],
+    "rows": [
+      {
+        "target": "TRPS1",
+        "vocabulary": "k562",
+        "kind": "gene_target",
+        "feature_label": "TRPS1",
+        "pooled": {
+          "n_up": 43,
+          "n_down": 45,
+          "target_direction": "not_in_toplist",
+          "target_rank": null
+        },
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 39,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 0,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 78,
+            "n_down": 6,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 0,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 9,
+            "n_down": 0,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 0,
+            "module_down_count": 0
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "K562 输出计数在三个胎龄层明显漂移；TRPS1 与 SCARB1 均未进入候选。"
+      },
+      {
+        "target": "TRPS1",
+        "vocabulary": "tahoe",
+        "kind": "gene_target",
+        "feature_label": "TRPS1",
+        "pooled": {
+          "n_up": 3,
+          "n_down": 0,
+          "target_direction": "not_in_toplist",
+          "target_rank": null
+        },
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 0,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 6,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 43,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "ecm",
+            "module_up_count": 1,
+            "module_down_count": 0
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "TRPS1 与 SCARB1 未进入候选；12–15 和 ≥16 pcw 出现 ECM 上调命中，但阶段重合有限。"
+      },
+      {
+        "target": "HSPA1B",
+        "vocabulary": "k562",
+        "kind": "gene_target",
+        "feature_label": "HSPA1B",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 42,
+            "n_down": 44,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 5,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 41,
+            "n_down": 44,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 5,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 43,
+            "n_down": 42,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 5,
+            "module_down_count": 0
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "完整 KG 提示词下热休克模块三层稳定上调；最小提示词对照后该信号消失，提示词依赖很强。"
+      },
+      {
+        "target": "HSPA1B",
+        "vocabulary": "tahoe",
+        "kind": "gene_target",
+        "feature_label": "HSPA1B",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 44,
+            "n_down": 45,
+            "target_direction": "up",
+            "target_rank": 4,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 6,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "up",
+            "target_rank": 4,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 6,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "up",
+            "target_rank": 4,
+            "module_name": "heat_shock_ubiquitin",
+            "module_up_count": 6,
+            "module_down_count": 0
+          }
+        ],
+        "all_stage_target_missing": false,
+        "note": "完整 KG 提示词下 HSPA1B 自身被排为上调第 4，热休克伴侣同时上调；最小提示词后消失。"
+      },
+      {
+        "target": "ACSL4",
+        "vocabulary": "k562",
+        "kind": "gene_target",
+        "feature_label": "ACSL4",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 38,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 0,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 41,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 1,
+            "module_down_count": 1
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 42,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 0,
+            "module_down_count": 1
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "ACSL4、GPX4 未进入候选；氧化/脂质模块三层不一致，未见稳定程序。"
+      },
+      {
+        "target": "ACSL4",
+        "vocabulary": "tahoe",
+        "kind": "gene_target",
+        "feature_label": "ACSL4",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 44,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 0,
+            "module_down_count": 0
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 1,
+            "module_down_count": 1
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "oxidative_lipid",
+            "module_up_count": 1,
+            "module_down_count": 0
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "ACSL4、GPX4 未进入候选；仅 FTL/PRDX2 等零散命中，不能构成稳定 ACSL4 程序。"
+      },
+      {
+        "target": "ESRRG",
+        "vocabulary": "k562",
+        "kind": "gene_target",
+        "feature_label": "ESRRG",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 42,
+            "n_down": 43,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 44,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 44,
+            "n_down": 44,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "ESRRG 及 ESRRA/PPARGC1A 等 canonical 相关基因均未进入候选。"
+      },
+      {
+        "target": "ESRRG",
+        "vocabulary": "tahoe",
+        "kind": "gene_target",
+        "feature_label": "ESRRG",
+        "pooled": {},
+        "stages": [
+          {
+            "stage_id": "le_11",
+            "stage_label": "≤11 pcw",
+            "n_cells": 291,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          },
+          {
+            "stage_id": "12_15",
+            "stage_label": "12–15 pcw",
+            "n_cells": 837,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          },
+          {
+            "stage_id": "ge_16",
+            "stage_label": "≥16 pcw",
+            "n_cells": 1280,
+            "n_up": 45,
+            "n_down": 45,
+            "target_direction": "not_in_toplist",
+            "target_rank": null,
+            "module_name": "",
+            "module_up_count": null,
+            "module_down_count": null
+          }
+        ],
+        "all_stage_target_missing": true,
+        "note": "ESRRG 及 ESRRA/PPARGC1A 等 canonical 相关基因均未进入候选。"
+      }
+    ],
+    "hspa1b_prompt_ablation": {
+      "rows": [
+        {
+          "vocabulary": "k562",
+          "stage_id": "le_11",
+          "full_kg_heat_up": 5,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 0,
+          "full_kg_target_direction": "not_in_toplist",
+          "minimal_prompt_target_direction": "not_in_toplist"
+        },
+        {
+          "vocabulary": "k562",
+          "stage_id": "12_15",
+          "full_kg_heat_up": 5,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 0,
+          "full_kg_target_direction": "not_in_toplist",
+          "minimal_prompt_target_direction": "not_in_toplist"
+        },
+        {
+          "vocabulary": "k562",
+          "stage_id": "ge_16",
+          "full_kg_heat_up": 5,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 0,
+          "full_kg_target_direction": "not_in_toplist",
+          "minimal_prompt_target_direction": "not_in_toplist"
+        },
+        {
+          "vocabulary": "tahoe",
+          "stage_id": "le_11",
+          "full_kg_heat_up": 6,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 3,
+          "full_kg_target_direction": "up",
+          "minimal_prompt_target_direction": "down"
+        },
+        {
+          "vocabulary": "tahoe",
+          "stage_id": "12_15",
+          "full_kg_heat_up": 6,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 0,
+          "full_kg_target_direction": "up",
+          "minimal_prompt_target_direction": "not_in_toplist"
+        },
+        {
+          "vocabulary": "tahoe",
+          "stage_id": "ge_16",
+          "full_kg_heat_up": 6,
+          "full_kg_heat_down": 0,
+          "minimal_prompt_heat_up": 0,
+          "minimal_prompt_heat_down": 0,
+          "full_kg_target_direction": "up",
+          "minimal_prompt_target_direction": "not_in_toplist"
+        }
+      ],
+      "conclusion": "完整 KG 提示词中的热休克上调在最小提示词对照中消失，说明该信号主要依赖提示词中的已知互作基因，不是独立预测。"
     }
   },
   "mouse_dehp_seed": {

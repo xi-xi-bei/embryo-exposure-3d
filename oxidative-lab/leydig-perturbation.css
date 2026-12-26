@@ -271,6 +271,30 @@
   margin: 0; padding: 10px 12px; color: var(--teal-strong); font-size: 11px;
   background: #f0f7f5; border-bottom: 1px solid var(--line);
 }
+.lp-stage-gene-wrap {
+  margin-top: 12px; overflow: auto; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface);
+  box-shadow: 0 5px 14px rgba(23,40,31,0.04);
+}
+.lp-stage-gene-head {
+  padding: 10px 12px; background: #f0f7f5;
+  border-bottom: 1px solid var(--line);
+}
+.lp-stage-gene-head h3 {
+  margin: 0; color: var(--teal-strong); font-size: 11px;
+}
+.lp-stage-gene-head p {
+  margin: 4px 0 0; color: #8a3c50; font-size: 8.8px; line-height: 1.4;
+}
+.lp-stage-gene-table { min-width: 940px; }
+.lp-stage-gene-cell { vertical-align: top; }
+.lp-stage-gene-cell b { display: block; color: var(--ink); font: 750 9px "Consolas", monospace; }
+.lp-stage-gene-cell small { display: block; margin-top: 2px; color: #65756f; font-size: 8px; }
+.lp-stage-gene-cell em {
+  display: inline-block; margin-top: 3px; padding: 1px 4px; border-radius: 4px;
+  color: #35645d; background: #eaf5f2; font-size: 7.5px; font-style: normal;
+}
+.lp-stage-gene-note { max-width: 260px; color: #7d3f50; font-size: 8.8px; line-height: 1.42; }
 
 @media (max-width: 1180px) {
   .lp-workbench { grid-template-columns: 270px minmax(390px, 1fr); }

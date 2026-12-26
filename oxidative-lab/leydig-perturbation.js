@@ -623,34 +623,51 @@ function renderTask() {
       anchor.textContent = '';
       anchor.classList.add('lp-hidden');
     }
-    const stageRoot = $('#icariinStageSensitivity');
-    const stageInfo = info.icariin_stage_sensitivity || {};
+    const stageRoot = $('#stageSensitivity');
+    const stageInfo = info.stage_sensitivity || info.icariin_stage_sensitivity || {};
     if ((stageInfo.stages || []).length) {
       const pooled = stageInfo.pooled || {};
-      const starLabel = (direction, rank) => {
-        if (direction === 'down') return `STAR 下调 #${rank}`;
-        if (direction === 'up') return `STAR 上调 #${rank}`;
-        return 'STAR 未进入候选';
+      const featureLabel = stageInfo.feature_label || 'STAR';
+      const moduleLabels = {
+        ecm: 'ECM',
+        heat_shock_ubiquitin: '热休克/泛素',
+        oxidative_lipid: '氧化/脂质',
+      };
+      const featureLabelText = (direction, rank) => {
+        if (direction === 'down') return `${featureLabel} 下调 #${rank}`;
+        if (direction === 'up') return `${featureLabel} 上调 #${rank}`;
+        return `${featureLabel} 未进入候选`;
       };
       stageRoot.classList.remove('lp-hidden');
-      $('#icariinStageSummary').textContent =
-        `合并 ${Number(pooled.n_cells || 0).toLocaleString()} cells · ${pooled.n_up || 0} 上调 / ${pooled.n_down || 0} 下调`;
-      $('#icariinStageRows').innerHTML = stageInfo.stages
+      const pooledDirection = pooled.star_direction || pooled.target_direction;
+      const pooledRank = pooled.star_rank ?? pooled.target_rank;
+      const pooledCells = Number(pooled.n_cells || 0);
+      $('#stageSensitivitySummary').textContent = pooledCells
+        ? `合并 ${pooledCells.toLocaleString()} cells · ${pooled.n_up || 0} 上调 / ${pooled.n_down || 0} 下调`
+        : `合并 ${pooled.n_up || 0} 上调 / ${pooled.n_down || 0} 下调 · ${featureLabelText(pooledDirection, pooledRank)}`;
+      $('#stageSensitivityRows').innerHTML = stageInfo.stages
         .map((stage) => `<div class="lp-stage-sensitivity-row">
           <b>${stage.stage_label}</b>
           <span>${Number(stage.n_cells || 0).toLocaleString()} cells · ${stage.n_up} 上调 / ${stage.n_down} 下调</span>
-          <strong>${starLabel(stage.star_direction, stage.star_rank)}</strong>
-          <small>与合并下调重合 ${stage.pooled_down_overlap_count}/45 · J ${Number(stage.pooled_down_jaccard || 0).toFixed(2)}</small>
+          <strong>${featureLabelText(stage.star_direction || stage.target_direction, stage.star_rank ?? stage.target_rank)}</strong>
+          <small>${
+            stage.module_name
+              ? `${moduleLabels[stage.module_name] || stage.module_name} ${stage.module_up_count} 上调 / ${stage.module_down_count} 下调`
+              : (stage.pooled_down_overlap_count != null
+                ? `与合并下调重合 ${stage.pooled_down_overlap_count}/45 · J ${Number(stage.pooled_down_jaccard || 0).toFixed(2)}`
+                : '仅用于胎龄敏感性检查')
+          }</small>
         </div>`)
         .join('');
-      const pooledLabel = starLabel(pooled.star_direction, pooled.star_rank);
-      $('#icariinStageNote').textContent = stageInfo.all_stage_runs_missing_star
+      const pooledLabel = featureLabelText(pooledDirection, pooledRank);
+      const generatedNote = stageInfo.all_stage_runs_missing_star
         ? `合并 baseline 为 ${pooledLabel}；三个胎龄层分别运行后 STAR 都没有进入 Top 45。说明之前的下调信号对胎龄合并和生成排序敏感，没有出现“随胎龄翻向”，不能当作稳定的 Icariin 效应。`
         : `合并 baseline 为 ${pooledLabel}；胎龄分层结果见上方，仅用于敏感性检查，仍需实验验证。`;
+      $('#stageSensitivityNote').textContent = stageInfo.note || generatedNote;
     } else {
       stageRoot.classList.add('lp-hidden');
-      $('#icariinStageRows').innerHTML = '';
-      $('#icariinStageNote').textContent = '';
+      $('#stageSensitivityRows').innerHTML = '';
+      $('#stageSensitivityNote').textContent = '';
     }
     note.textContent =
       `自定义 FetalLeydig baseline 的 rank-only 输出：${(task.up || []).length} 上调 / ${(task.down || []).length} 下调。` +
@@ -721,6 +738,46 @@ function renderTask() {
   state.burstStart = state.elapsed;
   buildGeneNodes(task);
   buildSeedNodes(task);
+}
+
+function buildStageGeneTable() {
+  const body = $('#stageGeneTable');
+  const section = $('#stageGeneSection');
+  const payload = LEYDIG_SCREEN_DATA.stage_gene_sensitivity || {};
+  const rows = payload.rows || [];
+  if (!rows.length) {
+    section.classList.add('lp-hidden');
+    return;
+  }
+  section.classList.remove('lp-hidden');
+  const stageCell = (stage) => {
+    const direction = stage.target_direction || 'not_in_toplist';
+    const status = direction === 'not_in_toplist'
+      ? '靶基因未入榜'
+      : `靶基因 ${direction === 'up' ? '↑' : '↓'} #${stage.target_rank}`;
+    const moduleText = stage.module_name
+      ? `<em>${stage.module_name === 'ecm' ? 'ECM' : stage.module_name === 'heat_shock_ubiquitin' ? '热休克' : '氧化/脂质'} ${stage.module_up_count}/${stage.module_down_count}</em>`
+      : '';
+    return `<td class="stage-gene-cell">
+      <b>↑${stage.n_up} / ↓${stage.n_down}</b>
+      <small>${status}</small>
+      ${moduleText}
+    </td>`;
+  };
+  body.innerHTML = rows.map((row) => `<tr data-target="${row.target}" data-vocabulary="${row.vocabulary}">
+    <td class="task-name">${row.target}</td>
+    <td class="scope-cell">${String(row.vocabulary || '').toUpperCase()}</td>
+    ${(row.stages || []).map(stageCell).join('')}
+    <td class="stage-gene-note">${row.note || ''}</td>
+  </tr>`).join('');
+  const ablation = payload.hspa1b_prompt_ablation || {};
+  const note = $('#hspa1bAblationNote');
+  if (ablation.conclusion) {
+    note.textContent =
+      `HSPA1B 对照：${ablation.conclusion} 对照只用于判断提示词敏感性，不替代标准 CellGemma 输入。`;
+  } else {
+    note.textContent = '分层结果仍是域外 rank-only 排序，不是湿实验验证。';
+  }
 }
 
 function buildControls() {
@@ -801,6 +858,8 @@ function buildControls() {
     });
     customTableRoot.appendChild(row);
   });
+
+  buildStageGeneTable();
 
   $$('.lp-task-grid').forEach((group) => {
     group.addEventListener('click', (event) => {
