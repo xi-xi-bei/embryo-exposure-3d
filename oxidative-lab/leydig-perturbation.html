@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>Leydig 扰动 3D 探索｜CellGemma 人源细胞系虚拟扰动</title>
+  <link rel="stylesheet" href="styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="leydig-perturbation.css?v=1.4.0" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body class="lp-page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">3D</div>
+      <div>
+        <h1>Leydig 扰动 3D 探索</h1>
+        <p>CellGemma 预计算结果 · 人源细胞系虚拟扰动</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="scope-badge">预计算结果 · 非人源 Leydig 实测</span>
+      <a class="ghost-btn" href="leydig.html">假设工作台</a>
+      <a class="ghost-btn" href="index.html">胚胎实验室</a>
+      <a class="ghost-btn" href="#lpTable">全部结果</a>
+    </div>
+  </header>
+
+  <main class="lp-shell">
+    <section class="lp-intro">
+      <div>
+        <p class="eyebrow">RNA 扰动 × 3D 细胞响应场</p>
+        <h2>旋转一个抽象细胞，看药物和基因敲低把哪些 RNA 推高或压低</h2>
+      </div>
+      <p>页面读取本地 CellGemma 已生成的结果。Tahoe 用于药物，K562 用于基因敲低；这是一组人源细胞系虚拟扰动，不是人源 Leydig 实测。</p>
+    </section>
+
+    <section class="lp-notice" aria-label="页面证据边界">
+      <strong>先看边界</strong>
+      <span>3D 细胞是抽象响应场，不是解剖模型。基因位置用于观察排序变化，不代表真实空间位置；结果不构成人体剂量、临床或治疗建议。</span>
+    </section>
+
+    <section class="lp-workbench" aria-label="3D 扰动探索台">
+      <aside class="panel lp-controls">
+        <div class="panel-heading">
+          <span class="step-no">01</span>
+          <div><h3>选择扰动</h3><p>切换药物或候选基因敲低</p></div>
+        </div>
+
+        <div class="lp-control-block">
+          <label class="control-title">药物扰动 · Tahoe</label>
+          <div class="lp-task-grid" id="drugTasks" role="group" aria-label="选择药物扰动"></div>
+        </div>
+
+        <div class="lp-control-block">
+          <label class="control-title">候选基因敲低 · K562</label>
+          <div class="lp-task-grid lp-kd-grid" id="geneTasks" role="group" aria-label="选择基因敲低"></div>
+        </div>
+
+        <div class="lp-control-block">
+          <button class="lp-seed-toggle active" id="btnSeed" aria-pressed="true">
+            <span class="lp-toggle-dot"></span>
+            <span><strong>显示小鼠 DEHP 种子</strong><small>外圈灰色节点：小鼠芯片候选的人同源基因</small></span>
+          </button>
+          <p class="control-hint">小鼠 DEHP 数据只作为跨物种先验；外圈节点与当前 CellGemma 结果重叠时变为玫红色。</p>
+        </div>
+
+        <div class="lp-control-note">
+          <span>数据集范围</span>
+          <strong id="contextLabel">Tahoe · 人源细胞系</strong>
+          <p id="contextNote">当前结果来自人源细胞系药物扰动，不是 Leydig 细胞。</p>
+        </div>
+      </aside>
+
+      <section class="lp-stage" aria-label="三维细胞扰动舞台">
+        <div class="lp-stage-head">
+          <div>
+            <p class="eyebrow" id="stageScope">人源细胞系虚拟扰动 · Tahoe</p>
+            <h2 id="stageLabel">DEHP</h2>
+            <p id="stageSub">0.5 µM 模型输入条件 · 不是人体或临床剂量</p>
+          </div>
+          <span class="lp-stage-badge" id="stageBadge">45 上调 · 44 下调</span>
+        </div>
+
+        <div class="lp-canvas-wrap" id="lpCanvasWrap">
+          <canvas id="lpCanvas" aria-label="三维细胞扰动响应图"></canvas>
+          <div class="lp-legend" aria-label="颜色图例">
+            <span><i class="up"></i>预测上调</span>
+            <span><i class="down"></i>预测下调</span>
+            <span><i class="overlap"></i>与小鼠种子重叠</span>
+            <span id="seedLegend"><i class="seed"></i>小鼠种子</span>
+          </div>
+          <div class="lp-stage-note" id="stageNote"></div>
+        </div>
+
+        <div class="lp-stage-foot">
+          <span>拖拽旋转 · 滚轮缩放</span>
+          <button class="secondary-btn" id="btnResetView">重置视角</button>
+        </div>
+      </section>
+
+      <aside class="panel lp-readout">
+        <div class="panel-heading">
+          <span class="step-no">02</span>
+          <div><h3>当前 RNA 排序</h3><p>只看模型输出，不伪造细胞表型</p></div>
+        </div>
+
+        <div class="lp-scope-card" id="scopeCard">
+          <span class="lp-scope-tag" id="scopeTag">人源细胞系虚拟扰动</span>
+          <strong id="scopeTitle">Tahoe · DEHP</strong>
+          <p id="scopeText"></p>
+        </div>
+
+        <div class="lp-overlap-grid">
+          <div><span>同向重叠</span><b id="mimicCount">0</b><small>模拟小鼠 DEHP 方向</small></div>
+          <div><span>反向重叠</span><b id="rescueCount">0</b><small>反转小鼠 DEHP 方向</small></div>
+          <div><span>随机期望</span><b>≈0.7</b><small>按 18,238 基因词表</small></div>
+        </div>
+
+        <div class="lp-gene-panel">
+          <div class="lp-gene-head">
+            <span>预测上调</span>
+            <small>Top 10</small>
+          </div>
+          <div class="lp-gene-list up" id="upList"></div>
+        </div>
+
+        <div class="lp-gene-panel">
+          <div class="lp-gene-head">
+            <span>预测下调</span>
+            <small>Top 10</small>
+          </div>
+          <div class="lp-gene-list down" id="downList"></div>
+        </div>
+
+        <div class="lp-boundary-card">
+          <strong>这页能说明什么</strong>
+          <p id="boundaryText"></p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="lp-method-section">
+      <div class="section-head">
+        <div><p class="eyebrow">大白话原理</p><h2>从文献到 3D，一共发生了什么</h2></div>
+        <p>每一步都保留数据来源和结论边界。</p>
+      </div>
+      <ol class="lp-step-grid">
+        <li><span>01</span><h3>小鼠 DEHP 先验</h3><p>从成年小鼠 Leydig 芯片比较 DEHP 与对照，得到探索性候选基因，再映射到人同源基因。</p></li>
+        <li><span>02</span><h3>人源 Leydig 基线</h3><p>`E-MTAB-5453` 用于检查人源 Leydig 标志和污染情况，但它是芯片数据、没有药物扰动。</p></li>
+        <li><span>03</span><h3>CellGemma 虚拟扰动</h3><p>药物 SMILES 或基因敲低进入模型，输出人源细胞系中的 RNA 上调/下调排序。</p></li>
+        <li><span>04</span><h3>3D 排序映射</h3><p>把排序结果映射成抽象细胞中的 gene node。位置只是可视化排布，不是解剖定位。</p></li>
+      </ol>
+    </section>
+
+    <section class="lp-table-section" id="lpTable">
+      <div class="section-head">
+        <div><p class="eyebrow">11 次试跑</p><h2>全部扰动与签名重叠</h2></div>
+        <p>重叠数 0–1，与随机期望约 0.7 接近；没有观察到强的人源细胞系保留。</p>
+      </div>
+      <div class="lp-table-wrap">
+        <table class="lp-table">
+          <thead>
+            <tr>
+              <th>扰动</th>
+              <th>语境</th>
+              <th>上调</th>
+              <th>下调</th>
+              <th>同向重叠</th>
+              <th>反向重叠</th>
+              <th>随机期望</th>
+            </tr>
+          </thead>
+          <tbody id="taskTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Leydig 扰动 3D 探索 · 预计算人源细胞系虚拟扰动 · 非人源 Leydig 实测 · 非临床建议</p>
+  </footer>
+
+  <script type="module" src="leydig-perturbation.js?v=1.4.0"></script>
+</body>
+</html>

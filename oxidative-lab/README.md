@@ -24,6 +24,17 @@ node EmbryoOxidativeLab/server.mjs 4180
 
 直接文献锚点为 2019 年小鼠 Leydig 细胞研究：Sun et al., *Toxicology and Applied Pharmacology*, DOI `10.1016/j.taap.2019.114612`。该研究不是人胚胎实验，也不是 CellGemma 验证研究。
 
+## Leydig 扰动 3D 探索
+
+访问 `http://127.0.0.1:4180/leydig-perturbation.html`，或从 Leydig 假设工作台进入。
+
+- **定位**：预计算 CellGemma 结果的 3D 探索页；浏览器不运行 6.8 GB 模型。
+- **任务**：DEHP、MEHP、淫羊藿苷，以及 `STAR`、`CYP11A1`、`CYP17A1`、`NR5A1`、`ACSL4`、`GPX4`、`GNRHR`、`ARHGAP9` 敲低。
+- **语境**：药物使用 `Tahoe`，基因敲低使用 `K562`；页面明确标注为人源细胞系虚拟扰动，不是人源 Leydig 实测。
+- **3D**：抽象细胞膜、细胞核、线粒体和 gene node；暖橙为预测上调、青蓝为预测下调、玫红为与小鼠 DEHP 种子重叠。
+- **小鼠先验层**：外圈节点来自小鼠 DEHP 成年 Leydig 芯片候选的人同源基因，可开关显示。
+- **结果边界**：小鼠种子与当前 CellGemma top 90 基因的重叠为 0–1 个，和随机期望约 0.7 接近；没有观察到强跨语境保留。
+
 ## 三种实验情景
 
 - **无暴露**：观察 Day 1–Day 5 自然发育。
@@ -52,6 +63,7 @@ node EmbryoOxidativeLab/server.mjs 4180
 ```powershell
 node EmbryoOxidativeLab/test_e2e.mjs
 node EmbryoOxidativeLab/test_leydig.mjs
+node EmbryoOxidativeLab/test_leydig_perturbation.mjs
 ```
 
-`test_e2e.mjs` 使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。`test_leydig.mjs` 检查 Leydig 工作台的暴露与物种切换、候选基因面板、准备度、JSON 任务单、主页面入口和移动端布局。
+`test_e2e.mjs` 使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。`test_leydig.mjs` 检查 Leydig 工作台的暴露与物种切换、候选基因面板、准备度、JSON 任务单、主页面入口和移动端布局。`test_leydig_perturbation.mjs` 检查 11 个预计算扰动任务、3D WebGL 非空、小鼠种子开关、边界标签、桌面/移动端布局与截图。

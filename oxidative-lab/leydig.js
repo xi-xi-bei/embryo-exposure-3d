@@ -200,7 +200,7 @@ function buildBrief() {
 
   return {
     project: 'EmbryoOxidativeLab · Leydig 细胞扰动假设工作台',
-    version: '1.3.0',
+    version: '1.4.0',
     generated_at: new Date().toISOString(),
     mode: 'static_hypothesis_planning_only',
     model_not_run: true,
