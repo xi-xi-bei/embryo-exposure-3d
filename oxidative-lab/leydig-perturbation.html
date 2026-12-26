@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>Leydig 扰动 3D 探索｜CellGemma 人源细胞系虚拟扰动</title>
-  <link rel="stylesheet" href="styles.css?v=1.4.0" />
-  <link rel="stylesheet" href="leydig-perturbation.css?v=1.4.0" />
+  <link rel="stylesheet" href="styles.css?v=1.5.0" />
+  <link rel="stylesheet" href="leydig-perturbation.css?v=1.5.0" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
@@ -32,9 +32,9 @@
     <section class="lp-intro">
       <div>
         <p class="eyebrow">RNA 扰动 × 3D 细胞响应场</p>
-        <h2>旋转一个抽象细胞，看药物和基因敲低把哪些 RNA 推高或压低</h2>
+        <h2>旋转一个抽象细胞，看 DNA 双螺旋释放的 mRNA 如何随扰动改变</h2>
       </div>
-      <p>页面读取本地 CellGemma 已生成的结果。Tahoe 用于药物，K562 用于基因敲低；这是一组人源细胞系虚拟扰动，不是人源 Leydig 实测。</p>
+      <p>页面读取本地 CellGemma 已生成的结果。Tahoe 用于药物，K562 用于基因敲低；DNA 和 mRNA 动画是 RNA 排序示意，不是转录动力学测量。</p>
     </section>
 
     <section class="lp-notice" aria-label="页面证据边界">
@@ -87,6 +87,8 @@
         <div class="lp-canvas-wrap" id="lpCanvasWrap">
           <canvas id="lpCanvas" aria-label="三维细胞扰动响应图"></canvas>
           <div class="lp-legend" aria-label="颜色图例">
+            <span><i class="dna"></i>DNA 双螺旋</span>
+            <span><i class="mrna"></i>mRNA 转录本</span>
             <span><i class="up"></i>预测上调</span>
             <span><i class="down"></i>预测下调</span>
             <span><i class="overlap"></i>与小鼠种子重叠</span>
@@ -151,7 +153,7 @@
         <li><span>01</span><h3>小鼠 DEHP 先验</h3><p>从成年小鼠 Leydig 芯片比较 DEHP 与对照，得到探索性候选基因，再映射到人同源基因。</p></li>
         <li><span>02</span><h3>人源 Leydig 基线</h3><p>`E-MTAB-5453` 用于检查人源 Leydig 标志和污染情况，但它是芯片数据、没有药物扰动。</p></li>
         <li><span>03</span><h3>CellGemma 虚拟扰动</h3><p>药物 SMILES 或基因敲低进入模型，输出人源细胞系中的 RNA 上调/下调排序。</p></li>
-        <li><span>04</span><h3>3D 排序映射</h3><p>把排序结果映射成抽象细胞中的 gene node。位置只是可视化排布，不是解剖定位。</p></li>
+        <li><span>04</span><h3>3D 排序映射</h3><p>核内 DNA 双螺旋表示基因位置，mRNA 单链从核内向外释放；位置和运动只是排序示意，不是转录动力学测量。</p></li>
       </ol>
     </section>
 
@@ -183,6 +185,6 @@
     <p>Leydig 扰动 3D 探索 · 预计算人源细胞系虚拟扰动 · 非人源 Leydig 实测 · 非临床建议</p>
   </footer>
 
-  <script type="module" src="leydig-perturbation.js?v=1.4.0"></script>
+  <script type="module" src="leydig-perturbation.js?v=1.5.0"></script>
 </body>
 </html>

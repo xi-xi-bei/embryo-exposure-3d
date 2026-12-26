@@ -92,6 +92,14 @@
 .lp-legend i.down { background: #55cbe0; box-shadow: 0 0 8px #55cbe0; }
 .lp-legend i.overlap { background: #e65d87; box-shadow: 0 0 8px #e65d87; }
 .lp-legend i.seed { background: #879b93; }
+.lp-legend i.dna {
+  width: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, #5cd8ca 0 42%, #f1a34e 42% 58%, #5cd8ca 58% 100%);
+}
+.lp-legend i.mrna {
+  width: 11px; height: 4px; border-radius: 999px;
+  background: #d7fff7; box-shadow: 0 0 7px rgba(103, 225, 210, 0.8);
+}
 .lp-legend span.off { opacity: 0.35; }
 .lp-stage-note {
   position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 3;

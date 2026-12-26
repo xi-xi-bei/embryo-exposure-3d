@@ -4,6 +4,8 @@ import { LEYDIG_SCREEN_DATA } from './leydig-perturbation-data.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const smooth = (value) => value * value * (3 - 2 * value);
 
 const COLORS = {
   up: 0xf6a142,
@@ -20,6 +22,7 @@ const state = {
   taskId: LEYDIG_SCREEN_DATA.tasks[0].id,
   showSeed: true,
   elapsed: 0,
+  burstStart: 0,
 };
 
 function prettyLabel(task) {
@@ -152,16 +155,17 @@ const nucleus = new THREE.Mesh(
     roughness: 0.26,
     metalness: 0.08,
     transparent: true,
-    opacity: 0.64,
+    opacity: 0.36,
+    depthWrite: false,
   }),
 );
 nucleusGroup.add(nucleus);
 const nucleusInner = new THREE.Mesh(
-  new THREE.SphereGeometry(0.48, 30, 20),
+  new THREE.SphereGeometry(0.32, 30, 20),
   new THREE.MeshBasicMaterial({
     color: COLORS.nucleusInner,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.16,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   }),
@@ -178,6 +182,73 @@ const nucleusHalo = new THREE.Mesh(
   }),
 );
 nucleusGroup.add(nucleusHalo);
+
+const dnaGroup = new THREE.Group();
+nucleusGroup.add(dnaGroup);
+
+function helixCurve(phase) {
+  const points = [];
+  const turns = 2.7;
+  for (let index = 0; index <= 72; index++) {
+    const t = index / 72;
+    const y = -0.68 + t * 1.36;
+    const angle = t * Math.PI * 2 * turns + phase;
+    points.push(new THREE.Vector3(Math.cos(angle) * 0.27, y, Math.sin(angle) * 0.27));
+  }
+  return new THREE.CatmullRomCurve3(points);
+}
+
+const dnaStrandA = new THREE.Mesh(
+  new THREE.TubeGeometry(helixCurve(0), 96, 0.026, 7, false),
+  new THREE.MeshStandardMaterial({
+    color: 0x55d9c9,
+    emissive: 0x0c6b61,
+    emissiveIntensity: 0.85,
+    roughness: 0.28,
+    metalness: 0.08,
+  }),
+);
+const dnaStrandB = new THREE.Mesh(
+  new THREE.TubeGeometry(helixCurve(Math.PI), 96, 0.026, 7, false),
+  new THREE.MeshStandardMaterial({
+    color: 0xf0a04d,
+    emissive: 0x7b3c0b,
+    emissiveIntensity: 0.72,
+    roughness: 0.3,
+    metalness: 0.06,
+  }),
+);
+dnaGroup.add(dnaStrandA, dnaStrandB);
+
+const rungPositions = [];
+for (let index = 0; index <= 44; index += 2) {
+  const t = index / 44;
+  const y = -0.68 + t * 1.36;
+  const angle = t * Math.PI * 2 * 2.7;
+  rungPositions.push(
+    new THREE.Vector3(Math.cos(angle) * 0.27, y, Math.sin(angle) * 0.27),
+    new THREE.Vector3(-Math.cos(angle) * 0.27, y, -Math.sin(angle) * 0.27),
+  );
+}
+const dnaRungs = new THREE.LineSegments(
+  new THREE.BufferGeometry().setFromPoints(rungPositions),
+  new THREE.LineBasicMaterial({ color: 0xb8f3ea, transparent: true, opacity: 0.48 }),
+);
+dnaGroup.add(dnaRungs);
+
+const transcriptionPulse = new THREE.Mesh(
+  new THREE.TorusGeometry(0.33, 0.024, 10, 44),
+  new THREE.MeshBasicMaterial({
+    color: 0xd7fff7,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  }),
+);
+transcriptionPulse.rotation.x = Math.PI / 2;
+transcriptionPulse.visible = false;
+nucleusGroup.add(transcriptionPulse);
 
 const mitochondriaGroup = new THREE.Group();
 cellRoot.add(mitochondriaGroup);
@@ -237,14 +308,21 @@ const seedRoot = new THREE.Group();
 cellRoot.add(seedRoot);
 
 function disposeGroup(group) {
-  while (group.children.length) {
-    const child = group.children.pop();
+  const disposeNode = (child) => {
+    if (child.children?.length) child.children.slice().forEach(disposeNode);
     if (child.material) {
-      if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-      else child.material.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((material) => {
+        if (material.map) material.map.dispose();
+        material.dispose();
+      });
     }
     if (child.geometry) child.geometry.dispose();
-  }
+  };
+  group.children.slice().forEach((child) => {
+    disposeNode(child);
+    group.remove(child);
+  });
 }
 
 function makeLabelSprite(text, colorCss) {
@@ -295,6 +373,21 @@ function fibonacciPoint(index, count, radius) {
   return new THREE.Vector3(Math.cos(angle) * r * radius, y * radius * 0.82, Math.sin(angle) * r * radius * 0.78);
 }
 
+function makeMRNAGeometry(index) {
+  const points = [];
+  for (let step = 0; step <= 5; step++) {
+    const t = step / 5;
+    points.push(
+      new THREE.Vector3(
+        -0.22 + t * 0.44,
+        Math.sin(t * Math.PI * 2.4 + index * 0.37) * 0.027,
+        Math.cos(t * Math.PI * 1.8 + index * 0.23) * 0.018,
+      ),
+    );
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 15, 0.018, 5, false);
+}
+
 function buildGeneNodes(task) {
   disposeGroup(geneRoot);
   const overlapGenes = overlapSetFor(task);
@@ -310,45 +403,59 @@ function buildGeneNodes(task) {
     const gene = entry.gene.toUpperCase();
     const overlap = overlapGenes.has(gene);
     const color = overlap ? COLORS.overlap : (entry.direction === 'up' ? COLORS.up : COLORS.down);
-    const radius = 1.58 + (index % 5) * 0.18;
-    const position = fibonacciPoint(index, count, radius);
-    const baseSize = Math.max(0.045, 0.105 - (entry.rank - 1) * 0.003);
-    const size = overlap ? baseSize * 1.45 : baseSize;
+    const radius = 1.62 + (index % 5) * 0.18;
+    const target = fibonacciPoint(index, count, radius);
+    const startAngle = index * 2.17;
+    const start = new THREE.Vector3(
+      Math.cos(startAngle) * 0.17,
+      -0.54 + (index % 7) * 0.18,
+      Math.sin(startAngle) * 0.15,
+    );
+    const strandGroup = new THREE.Group();
+    strandGroup.position.copy(start);
+    strandGroup.userData = {
+      start,
+      target,
+      delay: index * 0.044,
+      travel: 1.35,
+      phase: index * 0.41,
+      baseRotY: index * 0.83,
+      direction: entry.direction,
+      gene,
+    };
 
-    const node = new THREE.Mesh(
-      new THREE.SphereGeometry(size, 16, 12),
+    const strand = new THREE.Mesh(
+      makeMRNAGeometry(index),
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
-        opacity: 0.98,
+        opacity: overlap ? 1 : 0.9,
       }),
     );
-    node.position.copy(position);
-    node.userData.phase = index * 0.41;
-    node.userData.baseScale = 1;
-    geneRoot.add(node);
+    strandGroup.add(strand);
 
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(size * 1.9, 14, 10),
+    const tip = new THREE.Mesh(
+      new THREE.SphereGeometry(overlap ? 0.065 : 0.045, 14, 10),
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
-        opacity: overlap ? 0.2 : 0.11,
+        opacity: 0.96,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
     );
-    halo.position.copy(position);
-    halo.userData.phase = index * 0.41 + 0.3;
-    geneRoot.add(halo);
+    tip.position.x = 0.2;
+    strandGroup.add(tip);
 
     if (entry.rank <= 5) {
       const css = overlap ? '#ff92b2' : (entry.direction === 'up' ? '#ffc47f' : '#8fe8f4');
       const label = makeLabelSprite(gene, css);
-      label.position.copy(position).add(new THREE.Vector3(0, size + 0.2, 0));
+      label.position.set(0.02, 0.17, 0);
+      label.scale.set(0.84, 0.24, 1);
       label.userData.labelFor = gene;
-      geneRoot.add(label);
+      strandGroup.add(label);
     }
+    geneRoot.add(strandGroup);
   });
 }
 
@@ -436,18 +543,19 @@ function renderTask() {
   const note = $('#stageNote');
   note.classList.remove('warn');
   if (totalOverlap === 0) {
-    note.textContent = '与小鼠 DEHP 种子重叠 0 个；随机期望约 0.7。当前没有观察到跨细胞语境的签名保留。';
+    note.textContent = '与小鼠 DEHP 种子重叠 0 个；随机期望约 0.7。当前没有观察到跨细胞语境的签名保留。DNA 双螺旋和 mRNA 流向仅作排序示意。';
     note.classList.add('warn');
   } else if (totalOverlap === 1) {
-    note.textContent = `仅重叠 1 个基因（同向 ${mimic}、反向 ${rescue}），与随机期望接近，只能作为候选线索。`;
+    note.textContent = `仅重叠 1 个基因（同向 ${mimic}、反向 ${rescue}），与随机期望接近，只能作为候选线索。DNA 双螺旋和 mRNA 流向仅作排序示意。`;
   } else {
-    note.textContent = `重叠 ${totalOverlap} 个基因（同向 ${mimic}、反向 ${rescue}），仍需人源 Leydig 同扰动验证。`;
+    note.textContent = `重叠 ${totalOverlap} 个基因（同向 ${mimic}、反向 ${rescue}），仍需人源 Leydig 同扰动验证。DNA 双螺旋和 mRNA 流向仅作排序示意。`;
   }
 
   $('#boundaryText').textContent =
     `这是 ${task.dataset === 'tahoe' ? 'Tahoe' : 'K562'} 人源细胞系的预计算虚拟扰动。` +
     '它不能证明 DEHP、MEHP 或淫羊藿苷在人源 Leydig 中产生同样变化，也不能用于判断临床风险。';
 
+  state.burstStart = state.elapsed;
   buildGeneNodes(task);
   buildSeedNodes(task);
 }
@@ -529,8 +637,21 @@ function animate(now) {
 
   cellRoot.rotation.y += dt * 0.055;
   nucleusGroup.scale.setScalar(1 + Math.sin(state.elapsed * 1.35) * 0.012);
-  nucleusInner.material.opacity = 0.46 + Math.sin(state.elapsed * 1.9) * 0.08;
+  nucleusInner.material.opacity = 0.14 + Math.sin(state.elapsed * 1.9) * 0.035;
   nucleusHalo.material.opacity = 0.05 + Math.sin(state.elapsed * 1.15) * 0.014;
+  dnaGroup.rotation.y = state.elapsed * 0.32;
+  dnaGroup.rotation.z = Math.sin(state.elapsed * 0.7) * 0.035;
+
+  const pulseProgress = clamp((state.elapsed - state.burstStart) / 1.55, 0, 1);
+  const pulseActive = state.elapsed - state.burstStart <= 1.55;
+  transcriptionPulse.visible = pulseActive;
+  if (pulseActive) {
+    transcriptionPulse.position.y = -0.67 + pulseProgress * 1.34;
+    transcriptionPulse.material.opacity = Math.sin(Math.PI * pulseProgress) * 0.82;
+    const pulseScale = 0.72 + 0.55 * pulseProgress;
+    transcriptionPulse.scale.setScalar(pulseScale);
+  }
+
   mitochondriaGroup.rotation.y -= dt * 0.06;
   mitochondriaGroup.children.forEach((mesh) => {
     const s = 1 + Math.sin(state.elapsed * 1.4 + mesh.userData.phase) * 0.045;
@@ -538,11 +659,22 @@ function animate(now) {
     mesh.scale.z = 0.72 * s;
   });
 
-  geneRoot.children.forEach((child) => {
-    if (child.isSprite) return;
-    if (child.userData.phase == null) return;
-    const pulse = 1 + Math.sin(state.elapsed * 1.8 + child.userData.phase) * 0.08;
-    child.scale.setScalar(pulse);
+  geneRoot.children.forEach((strand) => {
+    const data = strand.userData;
+    if (!data.start || !data.target) return;
+    const progress = clamp(
+      (state.elapsed - state.burstStart - data.delay) / data.travel,
+      0,
+      1,
+    );
+    const eased = smooth(progress);
+    strand.position.lerpVectors(data.start, data.target, eased);
+    if (progress >= 1) {
+      strand.position.y += Math.sin(state.elapsed * 1.05 + data.phase) * 0.025;
+    }
+    strand.scale.setScalar(0.32 + 0.68 * eased);
+    strand.rotation.y = data.baseRotY + state.elapsed * 0.12 * eased;
+    strand.rotation.z = Math.sin(state.elapsed * 0.9 + data.phase) * 0.16 * eased;
   });
   if (seedRoot.visible) {
     seedRoot.rotation.y -= dt * 0.075;
@@ -569,6 +701,6 @@ window.__leydigPerturbation = {
   scene,
   camera,
   controls,
-  groups: { cellRoot, geneRoot, seedRoot },
+  groups: { cellRoot, geneRoot, seedRoot, dnaGroup, transcriptionPulse },
   currentTask,
 };
