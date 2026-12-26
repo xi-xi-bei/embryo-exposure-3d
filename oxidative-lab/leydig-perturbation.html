@@ -118,16 +118,24 @@
         <div class="lp-overlap-grid">
           <div><span>同向重叠</span><b id="mimicCount">0</b><small>模拟小鼠 DEHP 方向</small></div>
           <div><span>反向重叠</span><b id="rescueCount">0</b><small>反转小鼠 DEHP 方向</small></div>
-          <div><span>随机期望</span><b>≈0.7</b><small>按 18,238 基因词表</small></div>
+          <div><span>全矩阵相关</span><b id="spearmanTop">0.00</b><small id="spearmanNote">完整同源基因</small></div>
+        </div>
+
+        <div class="lp-fullmatrix-panel">
+          <div class="lp-fullmatrix-head">
+            <span>全矩阵程序富集</span>
+            <small>1,000 次随机基因集</small>
+          </div>
+          <div class="lp-program-grid" id="programGrid"></div>
         </div>
 
         <div class="lp-wang-panel">
           <div class="lp-wang-head">
-            <span>王世鄂 2019 定向锚点</span>
+            <span>王世鄂 2019 完整矩阵锚点</span>
             <b id="wangHitCount">0/5</b>
           </div>
           <div class="lp-wang-list" id="wangAnchorList"></div>
-          <p>论文直接读出是睾酮、ROS、线粒体膜电位与 SF-1/CYP11/3β-HSD/17β-HSD；没有公开全转录组 DEG 表。</p>
+          <p>命中按 |预测 LFC| ≥ 0.05 计算；芯片外的论文直接读出仍以睾酮、ROS 和线粒体膜电位为主。</p>
         </div>
 
         <div class="lp-gene-panel">
@@ -182,7 +190,7 @@
               <th>同向重叠</th>
               <th>反向重叠</th>
               <th>王世鄂锚点</th>
-              <th>随机期望</th>
+              <th>全矩阵 Spearman</th>
             </tr>
           </thead>
           <tbody id="taskTable"></tbody>

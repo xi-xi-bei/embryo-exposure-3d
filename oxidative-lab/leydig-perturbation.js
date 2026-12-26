@@ -62,12 +62,12 @@ function overlapSetFor(task) {
 }
 
 function wangAnchorHits(task) {
-  const anchors = LEYDIG_SCREEN_DATA.wang_2019_anchor?.direct_genes || [];
-  const up = new Set((task.up || []).map((gene) => gene.toUpperCase()));
-  const down = new Set((task.down || []).map((gene) => gene.toUpperCase()));
-  return anchors.map((gene) => ({
-    gene,
-    direction: up.has(gene.toUpperCase()) ? 'up' : (down.has(gene.toUpperCase()) ? 'down' : 'none'),
+  const anchors = task.full_matrix?.wang_anchors || [];
+  return anchors.map((item) => ({
+    ...item,
+    hit: item.present_in_matrix
+      && item.predicted_lfc !== ""
+      && Math.abs(Number(item.predicted_lfc)) >= 0.05,
   }));
 }
 
@@ -546,14 +546,44 @@ function renderTask() {
   $('#scopeText').textContent = scope.text;
   $('#mimicCount').textContent = String(mimic);
   $('#rescueCount').textContent = String(rescue);
+  const full = task.full_matrix || {};
+  const spearman = full.spearman_rank_rank === "" || full.spearman_rank_rank == null
+    ? null
+    : Number(full.spearman_rank_rank);
+  $('#spearmanTop').textContent = spearman == null ? '—' : spearman.toFixed(3);
+  $('#spearmanNote').textContent = `${Number(full.common_genes || 0).toLocaleString()} 同源基因`;
+
+  const programLabels = {
+    oxidative_stress: '氧化应激',
+    mitochondrial_mt_encoded: 'MT 编码呼吸链',
+    mitochondrial_nuclear_oxphos: '核编码 OXPHOS',
+    steroidogenesis: '类固醇合成',
+  };
+  const programs = full.programs || {};
+  $('#programGrid').innerHTML = Object.entries(programLabels)
+    .map(([key, label]) => {
+      const item = programs[key];
+      if (!item) return `<div class="lp-program-chip"><span>${label}</span><b>—</b></div>`;
+      const nes = Number(item.nes);
+      const p = Number(item.p_empirical);
+      const cls = Number.isFinite(nes) && nes < 0 ? ' neg' : '';
+      const nesText = Number.isFinite(nes) ? nes.toFixed(2) : '—';
+      return `<div class="lp-program-chip${cls}"><span>${label}</span><b>NES ${nesText} · p=${p.toFixed(3)}</b></div>`;
+    })
+    .join('');
+
   const wangHits = wangAnchorHits(task);
-  const wangHitCount = wangHits.filter((item) => item.direction !== 'none').length;
+  const wangHitCount = wangHits.filter((item) => item.hit).length;
   $('#wangHitCount').textContent = `${wangHitCount}/${wangHits.length}`;
   $('#wangAnchorList').innerHTML = wangHits
     .map((item) => {
-      const prefix = item.direction === 'up' ? '+' : (item.direction === 'down' ? '-' : '');
-      const cls = item.direction === 'none' ? '' : ' hit';
-      return `<span class="lp-wang-chip${cls}">${prefix}${item.gene}</span>`;
+      const cls = item.hit ? ' hit' : '';
+      if (!item.present_in_matrix) {
+        return `<span class="lp-wang-chip${cls}">${item.gene} 未入矩阵</span>`;
+      }
+      const lfc = Number(item.predicted_lfc).toFixed(3);
+      const pct = Number(item.up_percentile).toFixed(0);
+      return `<span class="lp-wang-chip${cls}">${item.gene} ${lfc} · ${pct}%</span>`;
     })
     .join('');
 
@@ -562,14 +592,11 @@ function renderTask() {
 
   const note = $('#stageNote');
   note.classList.remove('warn');
-  if (totalOverlap === 0) {
-    note.textContent = '与小鼠 DEHP 种子重叠 0 个；随机期望约 0.7。当前没有观察到跨细胞语境的签名保留。DNA 双螺旋和 mRNA 流向仅作排序示意。';
-    note.classList.add('warn');
-  } else if (totalOverlap === 1) {
-    note.textContent = `仅重叠 1 个基因（同向 ${mimic}、反向 ${rescue}），与随机期望接近，只能作为候选线索。DNA 双螺旋和 mRNA 流向仅作排序示意。`;
-  } else {
-    note.textContent = `重叠 ${totalOverlap} 个基因（同向 ${mimic}、反向 ${rescue}），仍需人源 Leydig 同扰动验证。DNA 双螺旋和 mRNA 流向仅作排序示意。`;
-  }
+  const spearmanText = spearman == null ? '—' : spearman.toFixed(3);
+  note.textContent =
+    `Top 90 重叠 ${totalOverlap} 个；全矩阵 Spearman ${spearmanText}（${Number(full.common_genes || 0).toLocaleString()} 个同源基因）。` +
+    '没有观察到全局复现；DNA 双螺旋和 mRNA 流向仅作排序示意。';
+  if (Math.abs(spearman || 0) < 0.1) note.classList.add('warn');
 
   $('#boundaryText').textContent =
     `这是 ${task.dataset === 'tahoe' ? 'Tahoe' : 'K562'} 人源细胞系的预计算虚拟扰动。` +
@@ -599,7 +626,10 @@ function buildControls() {
     const scope = task.kind === 'drug' ? 'Tahoe · 药物' : 'K562 · 敲低';
     const mimic = (task.mimic_genes || []).length;
     const rescue = (task.rescue_genes || []).length;
-    const wangHitCount = wangAnchorHits(task).filter((item) => item.direction !== 'none').length;
+    const wangHitCount = wangAnchorHits(task).filter((item) => item.hit).length;
+    const full = task.full_matrix || {};
+    const spearman = Number(full.spearman_rank_rank);
+    const spearmanText = Number.isFinite(spearman) ? spearman.toFixed(3) : '—';
     row.innerHTML = `
       <td class="task-name">${prettyLabel(task)}</td>
       <td class="scope-cell">${scope}</td>
@@ -608,7 +638,7 @@ function buildControls() {
       <td>${mimic}</td>
       <td>${rescue}</td>
       <td>${wangHitCount}/5</td>
-      <td>≈0.7</td>
+      <td>${spearmanText}</td>
     `;
     row.addEventListener('click', () => {
       state.taskId = task.id;

@@ -137,6 +137,21 @@
 .lp-overlap-grid span { color: #596760; font-size: 8.9px; font-weight: 750; }
 .lp-overlap-grid b { display: block; margin: 3px 0 1px; color: var(--teal-strong); font: 800 18px "Consolas", monospace; }
 .lp-overlap-grid small { color: #77847d; font-size: 8px; line-height: 1.25; }
+.lp-fullmatrix-panel {
+  margin-bottom: 10px; padding: 9px 10px; border-radius: 7px;
+  background: #eef5f2; border: 1px solid #cbded7;
+}
+.lp-fullmatrix-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lp-fullmatrix-head span { color: #315c52; font-size: 9.5px; font-weight: 800; }
+.lp-fullmatrix-head small { color: #73827b; font-size: 8.2px; }
+.lp-program-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+.lp-program-chip {
+  padding: 5px 6px; border-radius: 6px; border: 1px solid #d5e3de; background: #fff;
+}
+.lp-program-chip span, .lp-program-chip b { display: block; }
+.lp-program-chip span { color: #5c6c65; font-size: 8.1px; line-height: 1.2; }
+.lp-program-chip b { margin-top: 2px; color: var(--teal-strong); font: 750 9.4px "Consolas", monospace; }
+.lp-program-chip.neg b { color: #9b4b60; }
 .lp-wang-panel {
   margin-bottom: 10px; padding: 9px 10px; border-radius: 7px;
   background: #f6f1e4; border: 1px solid #dfd2b4;
