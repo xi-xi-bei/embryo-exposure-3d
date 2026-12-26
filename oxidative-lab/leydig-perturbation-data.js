@@ -105,6 +105,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -212,6 +214,8 @@ export const LEYDIG_SCREEN_DATA = {
       "rescue_genes": [
         "RPS4X"
       ],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -317,6 +321,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -422,6 +428,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -526,6 +534,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -633,6 +643,8 @@ export const LEYDIG_SCREEN_DATA = {
         "RPS4X"
       ],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -738,6 +750,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -843,6 +857,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -950,6 +966,8 @@ export const LEYDIG_SCREEN_DATA = {
       "rescue_genes": [
         "UBE2H"
       ],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -1055,6 +1073,8 @@ export const LEYDIG_SCREEN_DATA = {
       ],
       "mimic_genes": [],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     },
     {
@@ -1162,6 +1182,8 @@ export const LEYDIG_SCREEN_DATA = {
         "RPS4X"
       ],
       "rescue_genes": [],
+      "wang_2019_anchor_up": [],
+      "wang_2019_anchor_down": [],
       "boundary": "人源细胞系虚拟扰动，不是人源 Leydig 实测"
     }
   ],
@@ -1418,6 +1440,24 @@ export const LEYDIG_SCREEN_DATA = {
       1
     ],
     "conclusion": "未观察到超过随机期望的人源细胞系签名保留"
+  },
+  "wang_2019_anchor": {
+    "source": "Sun et al., 2019, DOI 10.1016/j.taap.2019.114612",
+    "direct_genes": [
+      "CYP11A1",
+      "HSD17B3",
+      "HSD3B1",
+      "HSD3B2",
+      "NR5A1"
+    ],
+    "direct_readouts": [
+      "Leydig cell proliferation",
+      "ROS",
+      "mitochondrial membrane potential",
+      "testosterone",
+      "sperm count and seminiferous tubule morphology in vivo"
+    ],
+    "data_type": "targeted experimental endpoints, not a public RNA-seq DEG table"
   },
   "boundary": "页面展示预计算的人源细胞系 CellGemma 结果；Tahoe 用于药物，K562 用于基因敲低。它们不是人源 Leydig 实测，也不是临床剂量建议。"
 };

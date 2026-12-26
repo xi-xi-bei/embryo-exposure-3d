@@ -61,6 +61,16 @@ function overlapSetFor(task) {
   return new Set([...(task.mimic_genes || []), ...(task.rescue_genes || [])].map((gene) => gene.toUpperCase()));
 }
 
+function wangAnchorHits(task) {
+  const anchors = LEYDIG_SCREEN_DATA.wang_2019_anchor?.direct_genes || [];
+  const up = new Set((task.up || []).map((gene) => gene.toUpperCase()));
+  const down = new Set((task.down || []).map((gene) => gene.toUpperCase()));
+  return anchors.map((gene) => ({
+    gene,
+    direction: up.has(gene.toUpperCase()) ? 'up' : (down.has(gene.toUpperCase()) ? 'down' : 'none'),
+  }));
+}
+
 /* ---------- 3D scene ---------- */
 
 const canvas = $('#lpCanvas');
@@ -536,6 +546,16 @@ function renderTask() {
   $('#scopeText').textContent = scope.text;
   $('#mimicCount').textContent = String(mimic);
   $('#rescueCount').textContent = String(rescue);
+  const wangHits = wangAnchorHits(task);
+  const wangHitCount = wangHits.filter((item) => item.direction !== 'none').length;
+  $('#wangHitCount').textContent = `${wangHitCount}/${wangHits.length}`;
+  $('#wangAnchorList').innerHTML = wangHits
+    .map((item) => {
+      const prefix = item.direction === 'up' ? '+' : (item.direction === 'down' ? '-' : '');
+      const cls = item.direction === 'none' ? '' : ' hit';
+      return `<span class="lp-wang-chip${cls}">${prefix}${item.gene}</span>`;
+    })
+    .join('');
 
   renderGeneList($('#upList'), task.up || [], 'up', overlapGenes);
   renderGeneList($('#downList'), task.down || [], 'down', overlapGenes);
@@ -579,6 +599,7 @@ function buildControls() {
     const scope = task.kind === 'drug' ? 'Tahoe · 药物' : 'K562 · 敲低';
     const mimic = (task.mimic_genes || []).length;
     const rescue = (task.rescue_genes || []).length;
+    const wangHitCount = wangAnchorHits(task).filter((item) => item.direction !== 'none').length;
     row.innerHTML = `
       <td class="task-name">${prettyLabel(task)}</td>
       <td class="scope-cell">${scope}</td>
@@ -586,6 +607,7 @@ function buildControls() {
       <td>${(task.down || []).length}</td>
       <td>${mimic}</td>
       <td>${rescue}</td>
+      <td>${wangHitCount}/5</td>
       <td>≈0.7</td>
     `;
     row.addEventListener('click', () => {

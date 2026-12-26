@@ -137,6 +137,20 @@
 .lp-overlap-grid span { color: #596760; font-size: 8.9px; font-weight: 750; }
 .lp-overlap-grid b { display: block; margin: 3px 0 1px; color: var(--teal-strong); font: 800 18px "Consolas", monospace; }
 .lp-overlap-grid small { color: #77847d; font-size: 8px; line-height: 1.25; }
+.lp-wang-panel {
+  margin-bottom: 10px; padding: 9px 10px; border-radius: 7px;
+  background: #f6f1e4; border: 1px solid #dfd2b4;
+}
+.lp-wang-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lp-wang-head span { color: #73582c; font-size: 9.5px; font-weight: 800; }
+.lp-wang-head b { color: #8c5b16; font: 800 11px "Consolas", monospace; }
+.lp-wang-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 5px; }
+.lp-wang-chip {
+  padding: 2px 6px; border-radius: 999px; border: 1px solid #d8c7a3;
+  background: #fffaf0; color: #7c663f; font: 700 8.7px "Consolas", monospace;
+}
+.lp-wang-chip.hit { border-color: #d45c80; background: #fae7ed; color: #8a2d46; }
+.lp-wang-panel p { margin: 0; color: #6a604e; font-size: 9.2px; line-height: 1.42; }
 .lp-gene-panel { margin-top: 9px; }
 .lp-gene-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
 .lp-gene-head span { color: #47554e; font-size: 10px; font-weight: 800; }
@@ -176,7 +190,7 @@
   overflow: auto; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--surface); box-shadow: 0 5px 14px rgba(23,40,31,0.04);
 }
-.lp-table { width: 100%; min-width: 740px; border-collapse: collapse; font-size: 10.5px; }
+.lp-table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: 10.5px; }
 .lp-table th {
   padding: 9px 10px; text-align: left; color: #516058; background: #f2f4ef;
   border-bottom: 1px solid var(--line); font-size: 9.5px; white-space: nowrap;
