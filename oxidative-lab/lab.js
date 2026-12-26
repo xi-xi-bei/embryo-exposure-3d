@@ -925,7 +925,7 @@ $('#btnExport').addEventListener('click', () => {
   const m = state.metrics;
   const record = {
     project: 'EmbryoOxidativeLab',
-    version: '1.1.0',
+    version: '1.2.0',
     generated_at: new Date().toISOString(),
     scenario: {
       exposure: state.exposure,

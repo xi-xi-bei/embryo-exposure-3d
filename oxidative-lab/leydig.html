@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>Leydig 细胞扰动假设工作台｜DEHP · MEHP · 淫羊藿苷</title>
+  <link rel="stylesheet" href="styles.css?v=1.2.0" />
+  <link rel="stylesheet" href="leydig.css?v=1.2.0" />
+</head>
+<body class="ly-page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">L</div>
+      <div>
+        <h1>Leydig 细胞扰动假设工作台</h1>
+        <p>DEHP / MEHP / 淫羊藿苷 · 证据锚点与 CellGemma 任务规划</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="scope-badge">静态工作台 · 不运行 CellGemma</span>
+      <a class="ghost-btn" href="index.html">胚胎实验室</a>
+      <a class="ghost-btn" href="#methodSection">操作步骤</a>
+      <a class="ghost-btn" href="#evidenceSource">论文来源</a>
+    </div>
+  </header>
+
+  <main class="ly-shell">
+    <section class="ly-intro">
+      <div>
+        <p class="eyebrow">研究假设工具 · 不把计算预测写成实验结论</p>
+        <h2>把一篇小鼠 Leydig 细胞论文，转成可检验的 CellGemma 任务</h2>
+      </div>
+      <p>选择暴露、细胞语境和关注模块，查看已知证据、模型适配缺口、必须补齐的输入以及后续实验验证。本页不会生成基因表达数值。</p>
+    </section>
+
+    <section class="ly-notice" aria-label="工具边界说明">
+      <strong>当前版本是任务规划器</strong>
+      <span>它不连接 CellGemma，不运行 ExpressionDecoder，也不输出睾酮、细胞形态或人胚胎风险。页面中的“假设”均需独立数据和湿实验验证。</span>
+    </section>
+
+    <section class="ly-fact-strip" aria-label="模型与证据概况">
+      <div><span>直接文献锚点</span><strong>1 篇</strong><small>2019 · 小鼠 Leydig 细胞</small></div>
+      <div><span>目标模型</span><strong>CellGemma E4B</strong><small>扰动排序 + ExpressionDecoder</small></div>
+      <div><span>官方主要语境</span><strong>K562 / Tahoe</strong><small>不是小鼠 Leydig 细胞</small></div>
+      <div><span>本页运行方式</span><strong>纯静态</strong><small>GitHub Pages 可直接访问</small></div>
+    </section>
+
+    <section class="ly-workbench" aria-label="Leydig 细胞扰动假设工作台">
+      <aside class="panel ly-controls">
+        <div class="panel-heading">
+          <span class="step-no">01</span>
+          <div><h3>定义研究问题</h3><p>先固定暴露、物种和细胞语境</p></div>
+        </div>
+
+        <div class="ly-control-block">
+          <label class="control-title">暴露或联合处理</label>
+          <div class="ly-button-grid ly-exposure-grid" id="exposureButtons" role="group" aria-label="选择暴露">
+            <button data-exposure="dehp" class="active">DEHP</button>
+            <button data-exposure="mehp">MEHP</button>
+            <button data-exposure="icariin">淫羊藿苷</button>
+            <button data-exposure="co">DEHP + 淫羊藿苷</button>
+            <button data-exposure="control">无暴露对照</button>
+          </div>
+          <p class="control-hint" id="exposureHint"></p>
+        </div>
+
+        <div class="ly-control-block">
+          <label class="control-title">细胞语境</label>
+          <div class="ly-stack" id="contextButtons" role="group" aria-label="选择细胞语境">
+            <button data-context="mouse" class="active"><strong>小鼠 Leydig 细胞</strong><small>2019 论文实验语境</small></button>
+            <button data-context="cellline"><strong>小鼠 Leydig 细胞系</strong><small>TM3 / MLTC-1 等</small></button>
+            <button data-context="human"><strong>人类 Leydig 细胞</strong><small>人类词表，但缺少直接锚点</small></button>
+          </div>
+          <p class="control-hint" id="contextHint"></p>
+        </div>
+
+        <div class="ly-control-block">
+          <label class="control-title">优先关注模块</label>
+          <div class="ly-button-grid ly-focus-grid" id="focusButtons" role="group" aria-label="选择关注模块">
+            <button data-focus="steroid" class="active">类固醇合成</button>
+            <button data-focus="oxidative">氧化 / 脂质</button>
+            <button data-focus="regulation">受体与调控</button>
+          </div>
+          <p class="control-hint">这里是候选基因面板，不是论文已经验证的差异基因；CellGemma 输出前不预设上调或下调方向。</p>
+        </div>
+
+        <div class="ly-control-block">
+          <label class="control-title">数据准备清单</label>
+          <div class="ly-checklist" id="readinessChecklist">
+            <button class="ly-check" data-check="profile"><i></i><span><strong>完整基线表达谱</strong><small>对照细胞，基因词表与模型一致</small></span></button>
+            <button class="ly-check" data-check="chemistry"><i></i><span><strong>规范扰动信息</strong><small>canonical SMILES、PubChem CID、浓度与时间</small></span></button>
+            <button class="ly-check" data-check="controls"><i></i><span><strong>对照与解码器齐备</strong><small>ExpressionDecoder、control profile、批次信息</small></span></button>
+            <button class="ly-check" data-check="validation"><i></i><span><strong>独立验证数据</strong><small>不参与建模的扰动数据或已发表结果</small></span></button>
+            <button class="ly-check" data-check="wetlab"><i></i><span><strong>湿实验读出</strong><small>qPCR / WB / 睾酮 / ROS 等</small></span></button>
+          </div>
+          <p class="control-hint" id="readinessNote">勾选仅表示“这项材料已准备好”，不是模型准确率或证据强度。</p>
+        </div>
+      </aside>
+
+      <section class="panel ly-map-panel" aria-label="证据与假设路径">
+        <div class="panel-heading">
+          <span class="step-no">02</span>
+          <div><h3>证据与假设路径</h3><p>把文献事实、模型输出和实验验证分开</p></div>
+        </div>
+
+        <div class="ly-anchor-card" id="anchorCard">
+          <div class="ly-card-top">
+            <span class="ly-kicker">直接文献锚点</span>
+            <span class="evidence-pill" id="anchorBadge">直接实验</span>
+          </div>
+          <h3 id="anchorTitle">DEHP 干扰小鼠 Leydig 细胞睾酮合成</h3>
+          <p id="anchorText"></p>
+          <a class="ly-doi" href="https://doi.org/10.1016/j.taap.2019.114612" target="_blank" rel="noopener">Sun et al., 2019 · DOI 10.1016/j.taap.2019.114612 ↗</a>
+        </div>
+
+        <div class="ly-path" aria-label="从已知证据到验证的三层路径">
+          <div class="ly-path-node known">
+            <span>01 · 已知事实</span>
+            <strong id="pathKnown">DEHP 干扰睾酮合成</strong>
+            <small>论文直接实验</small>
+          </div>
+          <i aria-hidden="true">→</i>
+          <div class="ly-path-node compute">
+            <span>02 · 计算假设</span>
+            <strong id="pathCompute">候选基因模块如何变化</strong>
+            <small>CellGemma 可尝试排序</small>
+          </div>
+          <i aria-hidden="true">→</i>
+          <div class="ly-path-node verify">
+            <span>03 · 必须验证</span>
+            <strong id="pathVerify">睾酮与表达变化</strong>
+            <small>不能由预测替代</small>
+          </div>
+        </div>
+
+        <div class="ly-scope" id="scopeCard">
+          <div class="ly-scope-head">
+            <span class="scope-tag" id="scopeBadge">域外探索</span>
+            <strong id="scopeTitle">与论文最接近，但不在 CellGemma 官方验证范围内</strong>
+          </div>
+          <p id="scopeText"></p>
+        </div>
+
+        <div class="ly-module">
+          <div class="ly-module-head">
+            <div>
+              <span class="ly-kicker">候选关注面板</span>
+              <h3 id="moduleTitle">类固醇合成模块</h3>
+            </div>
+            <span class="ly-mini-badge">方向未知</span>
+          </div>
+          <div class="ly-gene-chips" id="geneChips"></div>
+          <p id="moduleNote"></p>
+        </div>
+      </section>
+
+      <aside class="panel ly-output-panel">
+        <div class="panel-heading">
+          <span class="step-no">03</span>
+          <div><h3>当前研究任务单</h3><p>只描述计划，不伪造模型结果</p></div>
+        </div>
+
+        <div class="ly-readiness">
+          <div class="ly-readiness-top">
+            <span>准备度</span>
+            <strong id="readinessValue">0%</strong>
+          </div>
+          <div class="ly-progress"><i id="readinessBar"></i></div>
+          <small>表示材料齐备程度，不代表预测准确率或证据等级。</small>
+        </div>
+
+        <div class="ly-brief">
+          <div class="ly-brief-row">
+            <span>研究问题</span>
+            <p id="briefQuestion"></p>
+          </div>
+          <div class="ly-brief-row">
+            <span>拟检验假设</span>
+            <p id="briefHypothesis"></p>
+          </div>
+          <div class="ly-brief-row">
+            <span>当前已知</span>
+            <p id="briefKnown"></p>
+          </div>
+          <div class="ly-brief-row">
+            <span>仍需补齐</span>
+            <p id="briefGaps"></p>
+          </div>
+          <div class="ly-brief-row caution">
+            <span>当前不能得出</span>
+            <p id="briefLimit"></p>
+          </div>
+        </div>
+
+        <div class="ly-output-actions">
+          <button class="ly-primary-btn" id="btnExportBrief">导出假设任务单 JSON</button>
+          <a class="ly-secondary-link" href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noopener">查看 CellGemma 官方模型卡 ↗</a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="ly-method-section" id="methodSection">
+      <div class="section-head">
+        <div><p class="eyebrow">操作步骤</p><h2>一个可复现的 Leydig 虚拟扰动实验怎么做</h2></div>
+        <p>每一步都保留“已知证据”和“计算假设”的边界，避免从模型排序直接跳到生理结论。</p>
+      </div>
+      <ol class="ly-steps">
+        <li>
+          <span>01</span>
+          <div><h3>锁定物种和细胞类型</h3><p>先决定做小鼠 Leydig 细胞、TM3/MLTC-1 细胞系，还是人类 Leydig 细胞。三者不能混在同一个对照分布里，也不能把小鼠结果写成人类结论。</p></div>
+        </li>
+        <li>
+          <span>02</span>
+          <div><h3>准备完整基线表达谱</h3><p>使用模型要求的 <code>.h5ad</code> 或等价输入，核对基因词表、基因顺序、样本过滤和对照批次。只有几个显著基因不能替代完整表达谱。</p></div>
+        </li>
+        <li>
+          <span>03</span>
+          <div><h3>把暴露写成可计算扰动</h3><p>DEHP、MEHP、淫羊藿苷必须分别编码为 canonical SMILES，并记录 PubChem CID、浓度、处理时长和联合暴露顺序。不能把 DEHP 与 MEHP 默认视为同一个扰动。</p></div>
+        </li>
+        <li>
+          <span>04</span>
+          <div><h3>运行模型并冻结版本</h3><p>CellGemma 先输出 <code>+GENE</code> / <code>-GENE</code> 排序，ExpressionDecoder 再把排序还原为连续表达预测。保存权重版本、解码器、随机种子和运行参数。</p></div>
+        </li>
+        <li>
+          <span>05</span>
+          <div><h3>用独立证据验证</h3><p>将候选变化与 2019 年 DEHP + 淫羊藿苷的 Leydig 细胞结果对照，再用 qPCR、Western blot、睾酮分泌和 ROS 检测验证。预测只能作为优先实验列表。</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ly-panels-section" aria-label="候选模块与模型能力边界">
+      <div class="ly-panel-card">
+        <span class="ly-kicker">候选模块 A</span>
+        <h3>类固醇合成与睾酮</h3>
+        <p>关注 <code>Star</code>、<code>Cyp11a1</code>、<code>Hsd3b1</code>、<code>Cyp17a1</code>、<code>Hsd17b3</code> 和 <code>Lhcgr</code> 的转录变化。</p>
+        <strong>实验读出：睾酮分泌、关键酶蛋白水平</strong>
+      </div>
+      <div class="ly-panel-card">
+        <span class="ly-kicker">候选模块 B</span>
+        <h3>氧化应激与脂质</h3>
+        <p>关注 <code>Acsl4</code>、<code>Gpx4</code>、<code>Prdx2</code>、<code>Hmox1</code> 和 <code>Nfe2l2</code> 是否与 DEHP/MEHP 或淫羊藿苷同向变化。</p>
+        <strong>实验读出：ROS、脂质过氧化、细胞活力</strong>
+      </div>
+      <div class="ly-panel-card">
+        <span class="ly-kicker">候选模块 C</span>
+        <h3>受体与转录调控</h3>
+        <p>关注 <code>Nr5a1</code>、<code>Esr1</code> 和 <code>Lhcgr</code> 等调控节点，但必须把“相关变化”与“因果调控”分开。</p>
+        <strong>实验读出：报告基因、敲低/过表达、蛋白定位</strong>
+      </div>
+    </section>
+
+    <section class="ly-limit-band">
+      <div>
+        <p class="eyebrow">能力边界</p>
+        <h2>CellGemma 能提供什么，不能提供什么</h2>
+      </div>
+      <div class="ly-limit-grid">
+        <div><strong>可以提供</strong><span>扰动后的候选上调/下调基因排序；连续表达预测；优先级假设。</span></div>
+        <div><strong>不能直接提供</strong><span>睾酮浓度、细胞形态、增殖/凋亡表型、胚胎毒性或临床风险。</span></div>
+        <div><strong>域外前提</strong><span>官方验证以 K562 / Tahoe 为主；小鼠或人类 Leydig 细胞都需要外部验证。</span></div>
+      </div>
+    </section>
+
+    <section class="ly-source-section" id="evidenceSource">
+      <div>
+        <p class="eyebrow">证据来源</p>
+        <h2>直接文献锚点</h2>
+      </div>
+      <a class="ly-source-card" href="https://doi.org/10.1016/j.taap.2019.114612" target="_blank" rel="noopener">
+        <span>2019 · Toxicology and Applied Pharmacology</span>
+        <strong>Icariin protects mouse Leydig cell testosterone synthesis from the adverse effects of di(2-ethylhexyl) phthalate</strong>
+        <p>Sun J, Wang D, Lin J, et al. 该研究直接观察了小鼠 Leydig 细胞中 DEHP 对睾酮合成的不利影响，以及淫羊藿苷的保护作用。它不是人胚胎实验，也没有建立 CellGemma 预测。</p>
+        <small>DOI 10.1016/j.taap.2019.114612 ↗</small>
+      </a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Leydig 细胞扰动假设工作台 · 研究任务规划 · 不构成人体剂量、生育力预测或治疗建议</p>
+  </footer>
+
+  <script type="module" src="leydig.js?v=1.2.0"></script>
+</body>
+</html>

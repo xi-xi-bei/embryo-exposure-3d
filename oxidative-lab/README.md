@@ -10,6 +10,19 @@ node EmbryoOxidativeLab/server.mjs 4180
 
 访问 `http://127.0.0.1:4180/`。
 
+## Leydig 细胞扰动假设工作台
+
+访问 `http://127.0.0.1:4180/leydig.html`，或从主页面顶部与正文入口进入。
+
+- **定位**：静态研究任务规划器，不在浏览器中运行 CellGemma，也不生成基因表达数值。
+- **暴露**：DEHP、MEHP、淫羊藿苷、DEHP + 淫羊藿苷、无暴露对照；DEHP 与 MEHP 分开编码。
+- **细胞语境**：小鼠 Leydig 细胞、TM3/MLTC-1 等细胞系、人类 Leydig 细胞；对域外探索与跨物种延伸分别标记。
+- **候选面板**：类固醇合成、氧化/脂质、受体与转录调控；明确标注为候选关注面板，不是论文已逐项验证的差异基因。
+- **准备度清单**：基线表达谱、规范扰动信息、ExpressionDecoder/对照、独立验证数据、湿实验读出；百分比只表示材料齐备程度。
+- **任务单导出**：导出 JSON，包含暴露、细胞语境、候选基因、已知锚点、数据缺口、操作步骤和结论边界。
+
+直接文献锚点为 2019 年小鼠 Leydig 细胞研究：Sun et al., *Toxicology and Applied Pharmacology*, DOI `10.1016/j.taap.2019.114612`。该研究不是人胚胎实验，也不是 CellGemma 验证研究。
+
 ## 三种实验情景
 
 - **无暴露**：观察 Day 1–Day 5 自然发育。
@@ -37,6 +50,7 @@ node EmbryoOxidativeLab/server.mjs 4180
 
 ```powershell
 node EmbryoOxidativeLab/test_e2e.mjs
+node EmbryoOxidativeLab/test_leydig.mjs
 ```
 
-使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。
+`test_e2e.mjs` 使用本机 Edge headless + CDP 检查三维画面、暴露—阻滞—救援交互、H₂O₂ 对照、研究依据、移动端布局与截图。`test_leydig.mjs` 检查 Leydig 工作台的暴露与物种切换、候选基因面板、准备度、JSON 任务单、主页面入口和移动端布局。
