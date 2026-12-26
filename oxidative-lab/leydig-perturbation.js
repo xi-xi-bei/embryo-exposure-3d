@@ -598,13 +598,31 @@ function renderTask() {
       .map((row) => {
         const net = Number(row.rank_only_net_toplist_direction || 0);
         const agree = row.direction_agrees === true || row.direction_agrees === 'True';
+        const study1Raw = row.study1_human_fetal_leydig_delta;
+        const hasStudy1 = study1Raw !== '' && study1Raw != null && Number.isFinite(Number(study1Raw));
+        const studyLabel = hasStudy1
+          ? `研究一 ${Number(study1Raw).toFixed(4)}`
+          : '无研究一 Icariin 对照';
+        const directionLabel = hasStudy1
+          ? (agree ? '方向一致' : (row.direction_agrees === '' || row.direction_agrees == null ? '无命中' : '不一致'))
+          : '仅 rank-only';
         return `<div class="lp-custom-module">
           <span>${moduleLabels[row.module] || row.module}</span>
-          <b>研究一 ${Number(row.study1_human_fetal_leydig_delta).toFixed(4)} · rank ${net >= 0 ? '+' : ''}${net}</b>
-          <small>上调 ${row.rank_only_up_count} · 下调 ${row.rank_only_down_count} · 方向${agree ? '一致' : (row.direction_agrees === '' || row.direction_agrees == null ? '无命中' : '不一致')}</small>
+          <b>${studyLabel} · rank ${net >= 0 ? '+' : ''}${net}</b>
+          <small>上调 ${row.rank_only_up_count} · 下调 ${row.rank_only_down_count} · ${directionLabel}</small>
         </div>`;
       })
       .join('');
+    const anchor = $('#customAnchor');
+    if (info.literature_anchor) {
+      anchor.textContent =
+        '文献提示（小鼠 Leydig）：淫羊藿苷被报道支持类固醇生成并降低 ROS；' +
+        '当前 FetalLeydig 域外 rank-only 排序没有显示这一方向，不能当作人源实测或因果结论。';
+      anchor.classList.remove('lp-hidden');
+    } else {
+      anchor.textContent = '';
+      anchor.classList.add('lp-hidden');
+    }
     note.textContent =
       `自定义 FetalLeydig baseline 的 rank-only 输出：${(task.up || []).length} 上调 / ${(task.down || []).length} 下调。` +
       '没有调用 ExpressionDecoder，不生成连续 LFC；词表切换会改变输出。';
@@ -697,7 +715,9 @@ function buildControls() {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.task = task.id;
-    const tf = task.label.match(/(ESR1|TRPS1)/)?.[1] || task.label;
+    const tf = task.label
+      .replace('FetalLeydig ', '')
+      .replace(' 敲低', '');
     const vocab = String(task.fetal_rank_only?.vocabulary_dataset || '').toUpperCase();
     button.textContent = `${tf} · ${vocab}`;
     customRoot.appendChild(button);
